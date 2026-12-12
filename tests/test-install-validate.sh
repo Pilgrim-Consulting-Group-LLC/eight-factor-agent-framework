@@ -9,6 +9,7 @@ test -f "$TMP/.cursor/rules/senior-engineer.mdc"
 test -f "$TMP/.cursor/STACK.md"
 grep -q 'Verifier gates' "$TMP/.cursor/STACK.md"
 
-"$ROOT/scripts/qa-target-repo.sh" --target "$TMP" | grep -q '8FA target repo QA'
+REPORT="$("$ROOT/scripts/qa-target-repo.sh" --target "$TMP")"
+echo "$REPORT" | grep -q '8FA target repo QA'
 
 echo "test-install-validate: OK"

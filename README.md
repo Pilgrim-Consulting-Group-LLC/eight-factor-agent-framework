@@ -36,6 +36,7 @@ Open the repo in **Cursor**. Persona rules under `.cursor/rules/` activate by fi
 | Doc | Topic |
 |-----|--------|
 | [docs/architecture.md](docs/architecture.md) | Layout, personas, dependencies |
+| [docs/ONBOARDING.md](docs/ONBOARDING.md) | **Full guide for new collaborators** (install on existing repos) |
 | [docs/getting-started.md](docs/getting-started.md) | First-time setup |
 | [docs/integrate-new-repo.md](docs/integrate-new-repo.md) | Greenfield bootstrap |
 | [docs/integrate-existing-repo.md](docs/integrate-existing-repo.md) | Brownfield adoption |

@@ -71,11 +71,16 @@ run_report() {
   fi
 
   if [[ -f "$TARGET/.cursor/registers/projects.json" ]]; then
-    if git -C "$TARGET" check-ignore -q .cursor/registers/projects.json 2>/dev/null; then
-      emit "✅ projects.json gitignored"
+    if git -C "$TARGET" rev-parse --is-inside-work-tree &>/dev/null; then
+      if git -C "$TARGET" check-ignore -q .cursor/registers/projects.json 2>/dev/null; then
+        emit "✅ projects.json gitignored"
+      else
+        emit "❌ projects.json may be committed — add to .gitignore"
+        FAIL=$((FAIL + 1))
+      fi
     else
-      emit "❌ projects.json may be committed — add to .gitignore"
-      FAIL=$((FAIL + 1))
+      emit "⚠️  projects.json present (not a git repo — add .gitignore when initialized)"
+      WARN=$((WARN + 1))
     fi
   fi
 
