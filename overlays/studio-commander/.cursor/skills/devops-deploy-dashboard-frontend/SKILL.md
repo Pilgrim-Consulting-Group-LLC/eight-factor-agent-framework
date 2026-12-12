@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Deploy or redeploy the Dashboard Angular SPA to `https://dash.studiocommander.info`.
+Deploy or redeploy the Dashboard Angular SPA to `https://${DASHBOARD_FRONTEND_HOST}`.
 
 ## When to use
 
@@ -14,16 +14,16 @@ When the user says "deploy the dashboard frontend", "deploy the dashboard Angula
 
 | Property | Value |
 |---|---|
-| Local repo | `/Users/kennpalm/source/th/ai-reporting-framework-angular` |
+| Local repo | `${LOCAL_PROJECT_ROOT}/` |
 | Deploy remote | `pilgrim` → `https://github.com/Pilgrim-Consulting-Group-LLC/dashboard-frontend.git` |
 | ⚠ Other remote | `origin` → `TechHalo-Labs/ai-reporting-framework-angular` ← **do NOT push here for deploys** |
 | Trigger branches | `release`, `main` (push to `pilgrim`) |
 | K8s namespace | `dashboard-frontend` |
 | Helm release | `dashboard-frontend` |
 | Helm chart path | `deploy/helm/dashboard-frontend/` |
-| URL | `https://dash.studiocommander.info` |
-| Health probe | `https://dash.studiocommander.info/healthz` |
-| API it connects to | `https://dash-api.studiocommander.info` (in `src/assets/appconfig.k8s.json`) |
+| URL | `https://${DASHBOARD_FRONTEND_HOST}` |
+| Health probe | `https://${DASHBOARD_FRONTEND_HOST}/healthz` |
+| API it connects to | `https://${DASHBOARD_API_HOST}` (in `src/assets/appconfig.k8s.json`) |
 | Angular build config | `--configuration k8s` (uses `environment.k8s.ts` + `appconfig.k8s.json`) |
 
 ---
@@ -42,7 +42,7 @@ gh auth status                         # "intrust"
 ### Step 2 — Verify remotes
 
 ```bash
-cd /Users/kennpalm/source/th/ai-reporting-framework-angular
+cd ${LOCAL_PROJECT_ROOT}/
 git remote -v
 ```
 
@@ -62,7 +62,7 @@ git remote add pilgrim https://github.com/Pilgrim-Consulting-Group-LLC/dashboard
 ### Step 3 — Check branch and status
 
 ```bash
-cd /Users/kennpalm/source/th/ai-reporting-framework-angular
+cd ${LOCAL_PROJECT_ROOT}/
 git status
 git log --oneline -5
 git branch
@@ -73,7 +73,7 @@ git branch
 ### Step 4 — Push to pilgrim remote to trigger CI/CD
 
 ```bash
-cd /Users/kennpalm/source/th/ai-reporting-framework-angular
+cd ${LOCAL_PROJECT_ROOT}/
 
 # Push current branch as release (most common)
 git push pilgrim HEAD:release
@@ -116,11 +116,11 @@ kubectl get certificate -n dashboard-frontend
 
 # Health probe
 curl -sk -o /dev/null -w "Health: %{http_code}\n" \
-  https://dash.studiocommander.info/healthz
+  https://${DASHBOARD_FRONTEND_HOST}/healthz
 
 # App root
 curl -sk -o /dev/null -w "App: %{http_code}\n" \
-  https://dash.studiocommander.info/
+  https://${DASHBOARD_FRONTEND_HOST}/
 ```
 
 **Expected:** both `HTTP 200`
@@ -149,10 +149,10 @@ gh run view <run-id> --log-failed --repo Pilgrim-Consulting-Group-LLC/dashboard-
 If the API URL or base URL needs changing:
 
 ```bash
-cd /Users/kennpalm/source/th/ai-reporting-framework-angular
+cd ${LOCAL_PROJECT_ROOT}/
 # Edit src/assets/appconfig.k8s.json
-# remoteServiceBaseUrl — the backend API (dash-api.studiocommander.info)
-# appBaseUrl — this frontend's own URL (dash.studiocommander.info)
+# remoteServiceBaseUrl — the backend API (${DASHBOARD_API_HOST})
+# appBaseUrl — this frontend's own URL (${DASHBOARD_FRONTEND_HOST})
 git add src/assets/appconfig.k8s.json
 git commit -m "config: update k8s API/app URLs"
 git push pilgrim HEAD:release

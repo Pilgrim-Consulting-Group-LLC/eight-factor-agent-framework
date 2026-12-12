@@ -78,13 +78,13 @@ kubectl get pods -n <namespace>
 Then smoke test:
 ```bash
 # Dashboard API
-curl -sk -o /dev/null -w "dash-api: %{http_code}\n" https://dash-api.studiocommander.info/
+curl -sk -o /dev/null -w "dash-api: %{http_code}\n" https://${DASHBOARD_API_HOST}/
 
 # New Day API
-curl -sk -o /dev/null -w "api: %{http_code}\n" https://api.studiocommander.info/
+curl -sk -o /dev/null -w "api: %{http_code}\n" https://api.${PRODUCT_DOMAIN}/
 
 # Frontend
-curl -sk -o /dev/null -w "frontend: %{http_code}\n" https://staging.studiocommander.app/
+curl -sk -o /dev/null -w "frontend: %{http_code}\n" https://${STAGING_FRONTEND_HOST}/
 ```
 
 ---

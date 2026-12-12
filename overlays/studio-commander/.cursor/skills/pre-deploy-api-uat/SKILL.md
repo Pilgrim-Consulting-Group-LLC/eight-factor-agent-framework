@@ -56,7 +56,7 @@ Human UI packs are also skipped under `PROD_SAFE` (they mutate data).
 |---|---|
 | **API up** | `new-day-api` on **https://localhost:44301** (swagger `200`). Local `npm run uat:*` sets `UAT_ALLOW_INSECURE_TLS=1` (forbidden under `UAT_TARGET=prod`). |
 | **SPA up** | `cd frontend && npm run start:local-api` → **http://localhost:4200** (proxy → :44301). Required for browser smoke **and** human UI packs. |
-| **Seed users** | `admin` / `tenantadmin` / `studiostaff` with password `123qwe` (local). Missing `studiostaff` → reseed Migrator (`UAT_RESEED=1`), never skip the persona. |
+| **Seed users** | `admin` / `tenantadmin` / `studiostaff` with password `${SMOKE_TEST_PASSWORD}` (local). Missing `studiostaff` → reseed Migrator (`UAT_RESEED=1`), never skip the persona. |
 | **Playwright Chromium** | `npx playwright install chromium` (missing → UI pack / browser = GO-WITH-CONDITION). |
 | **DB** | Local `StudioCommanderDevDb` migrated + seeded. |
 
@@ -156,14 +156,14 @@ Login: `POST /api/TokenAuth/Authenticate` (`userNameOrEmailAddress`/`password`, 
 
 | Persona | Username | Password | Abp-TenantId |
 |---|---|---|---|
-| host | `admin` | `123qwe` | (none) |
-| franchiseAdmin | `tenantadmin` | `123qwe` | `1` |
-| studioStaff | `studiostaff` | `123qwe` (or `SC_DEMO_STAFF_PASSWORD`) | `1` |
+| host | `admin` | `${SMOKE_TEST_PASSWORD}` | (none) |
+| franchiseAdmin | `tenantadmin` | `${SMOKE_TEST_PASSWORD}` | `1` |
+| studioStaff | `studiostaff` | `${SMOKE_TEST_PASSWORD}` (or `SC_DEMO_STAFF_PASSWORD`) | `1` |
 
 `studiostaff` is created by `StudioCommanderDemoStaffSeeder` (skipped in Production). If it
 is missing, reseed (see loop) — never weaken the gate to skip a persona.
 
-**Prod credentials differ** (the local `123qwe` was rotated off on prod). The live handover
+**Prod credentials differ** (the local `${SMOKE_TEST_PASSWORD}` was rotated off on prod). The live handover
 passwords are supplied via the gitignored `scripts/uat/targets/prod.env.local` in prod mode
 (never committed) — see the prod/deployed mode.
 
@@ -256,7 +256,7 @@ npm run uat:impersonation:prod
 
 ### Target modes & credentials
 
-`UAT_TARGET` selects the target: `local` (default; `:44301`/`:4200`, dev creds `123qwe`) or
+`UAT_TARGET` selects the target: `local` (default; `:44301`/`:4200`, dev creds `${SMOKE_TEST_PASSWORD}`) or
 `prod` (live Azure API + Azure SWA SPA). In prod mode the runner loads a **gitignored**
 `scripts/uat/targets/prod.env.local` (copy from `prod.env.example`) for the live handover
 credentials — real passwords are never committed.

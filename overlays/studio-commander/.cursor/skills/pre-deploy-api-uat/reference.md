@@ -28,7 +28,7 @@ Detailed reference for the `pre-deploy-api-uat` gate. Read [SKILL.md](SKILL.md) 
 
 | Mode | `UAT_TARGET` | API / SPA defaults | Env mutation | Credentials |
 |---|---|---|---|---|
-| **local** (default) | `local` (unset) | `:44301` / `:4200` | Fix-loop allowed (opt-in flags) | dev seed (`123qwe`) |
+| **local** (default) | `local` (unset) | `:44301` / `:4200` | Fix-loop allowed (opt-in flags) | dev seed (`${SMOKE_TEST_PASSWORD}`) |
 | **prod / deployed** | `prod` (or `deployed`) | `set via `UAT_API_BASE` / `UAT_SPA_BASE` | **Hard-disabled (`PROD_SAFE`)** | `targets/prod.env.local` (gitignored) |
 
 Prod mode is used by the **the prod/deployed mode** skill. Real handover passwords live only in

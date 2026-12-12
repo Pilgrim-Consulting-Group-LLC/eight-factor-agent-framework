@@ -71,10 +71,10 @@ helm list -A --filter 'studiocommander-staging|dashboard-frontend|dashboard-api|
 ```bash
 echo "=== Live endpoint smoke tests ==="
 for URL in \
-  "https://staging.studiocommander.app/" \
-  "https://dash.studiocommander.info/" \
-  "https://dash-api.studiocommander.info/" \
-  "https://api.studiocommander.info/"; do
+  "https://${STAGING_FRONTEND_HOST}/" \
+  "https://${DASHBOARD_FRONTEND_HOST}/" \
+  "https://${DASHBOARD_API_HOST}/" \
+  "https://api.${PRODUCT_DOMAIN}/"; do
   CODE=$(curl -sk -o /dev/null -w "%{http_code}" "$URL")
   echo "  $URL → HTTP $CODE"
 done
@@ -104,9 +104,9 @@ Present a clean status table to the user:
 
 | App | URL | Pod | TLS | HTTP | Last deploy |
 |---|---|---|---|---|---|
-| SC Frontend | staging.studiocommander.app | ✓/✗ | ✓/✗ | ✓/✗ | timestamp |
-| Dashboard Frontend | dash.studiocommander.info | ✓/✗ | ✓/✗ | ✓/✗ | timestamp |
-| Dashboard API | dash-api.studiocommander.info | ✓/✗ | ✓/✗ | ✓/✗ | timestamp |
-| New Day API | api.studiocommander.info | ✓/✗ | ✓/✗ | ✓/✗ | timestamp |
+| SC Frontend | ${STAGING_FRONTEND_HOST} | ✓/✗ | ✓/✗ | ✓/✗ | timestamp |
+| Dashboard Frontend | ${DASHBOARD_FRONTEND_HOST} | ✓/✗ | ✓/✗ | ✓/✗ | timestamp |
+| Dashboard API | ${DASHBOARD_API_HOST} | ✓/✗ | ✓/✗ | ✓/✗ | timestamp |
+| New Day API | api.${PRODUCT_DOMAIN} | ✓/✗ | ✓/✗ | ✓/✗ | timestamp |
 
 Flag any ✗ with a recommended next step.

@@ -33,39 +33,39 @@ Always load this file before any operation. It contains:
 
 ### 1. SC Frontend SPA (`studiocommander-staging` namespace)
 - **Repo:** `intrust/new-day` (GitHub deploy trigger) / `thegrowthteam/tigerrock` (Bitbucket primary)
-- **Local:** `/Users/kennpalm/source/tigerrock`
+- **Local:** `${LOCAL_PROJECT_ROOT}/`
 - **Deploy remote name:** `github` (`https://github.com/intrust/new-day.git`)
 - **Trigger:** push to `release` branch on `github` remote → `.github/workflows/deploy-staging-release.yml`
-- **URL:** `https://staging.studiocommander.app`
+- **URL:** `https://${STAGING_FRONTEND_HOST}`
 - **Namespace / Helm:** `studiocommander-staging` / `studiocommander-staging`
 - **Stack:** Angular 17+ (tigerrock mono-repo), built by GitHub Actions
 
 ### 2. Dashboard Frontend SPA (`dashboard-frontend` namespace)
 - **Repo:** `Pilgrim-Consulting-Group-LLC/dashboard-frontend`
-- **Local:** `/Users/kennpalm/source/th/ai-reporting-framework-angular`
+- **Local:** `${LOCAL_PROJECT_ROOT}/`
 - **Deploy remote name:** `pilgrim` (`https://github.com/Pilgrim-Consulting-Group-LLC/dashboard-frontend.git`)
 - **⚠ Warning:** `origin` in this local repo points to `TechHalo-Labs/ai-reporting-framework-angular` — **always push to `pilgrim`** to trigger CI/CD.
 - **Trigger:** push to `release` or `main` on `pilgrim` remote → `.github/workflows/deploy-staging.yml`
-- **URL:** `https://dash.studiocommander.info`
+- **URL:** `https://${DASHBOARD_FRONTEND_HOST}`
 - **Namespace / Helm:** `dashboard-frontend` / `dashboard-frontend`
 - **Stack:** Angular 20 (ABP Zero Angular UI), built with `ng build --configuration k8s`
-- **API it talks to:** `https://dash-api.studiocommander.info` (configured in `src/assets/appconfig.k8s.json`)
+- **API it talks to:** `https://${DASHBOARD_API_HOST}` (configured in `src/assets/appconfig.k8s.json`)
 - **Helm chart:** `deploy/helm/dashboard-frontend/`
 
 ### 3. Dashboard API (`dashboard` namespace)
 - **Repo:** `Pilgrim-Consulting-Group-LLC/dashboard`
-- **Local:** `/Users/kennpalm/source/th/dashboard`
+- **Local:** `${LOCAL_PROJECT_ROOT}/`
 - **Trigger:** push to `release` or `main` → `.github/workflows/deploy-staging.yml`
-- **URL:** `https://dash-api.studiocommander.info`
+- **URL:** `https://${DASHBOARD_API_HOST}`
 - **Namespace / Helm:** `dashboard` / `dashboard-api`
 - **DB:** `psql-dashboard-staging.postgres.database.azure.com` / `DashboardDb`
 - **Stack:** ASP.NET Zero / ABP Classic (.NET 9), PostgreSQL with pgvector
 
 ### 4. New Day API (`newday` namespace)
 - **Repo:** `Pilgrim-Consulting-Group-LLC/new-day-api`
-- **Local:** `/Users/kennpalm/source/new-day-api`
+- **Local:** `${LOCAL_PROJECT_ROOT}/`
 - **Trigger:** push to `release` or `main` → `.github/workflows/deploy-staging.yml`
-- **URL:** `https://api.studiocommander.info`
+- **URL:** `https://api.${PRODUCT_DOMAIN}`
 - **Namespace / Helm:** `newday` / `newday-api`
 - **DB:** `psql-newday-staging.postgres.database.azure.com` / `NewDayDb`
 - **Stack:** ASP.NET Zero / ABP Classic (.NET 9), PostgreSQL
@@ -96,7 +96,7 @@ git push github release
 intrust/new-day  →  deploy-staging-release.yml
   Job 1: Build & push Docker image to ACR
   Job 2: helm upgrade --install studiocommander-staging (namespace studiocommander-staging)
-         → smoke test https://staging.studiocommander.app/
+         → smoke test https://${STAGING_FRONTEND_HOST}/
 ```
 
 ### Dashboard Frontend (ai-reporting-framework-angular repo → pilgrim remote)
@@ -107,7 +107,7 @@ git push pilgrim release   (or main)
 Pilgrim-Consulting-Group-LLC/dashboard-frontend  →  deploy-staging.yml
   Job 1: Build & push  →  node:22 ng build --configuration k8s  →  ACR
   Job 2: helm upgrade --install dashboard-frontend (namespace dashboard-frontend)
-         → smoke test https://dash.studiocommander.info/healthz
+         → smoke test https://${DASHBOARD_FRONTEND_HOST}/healthz
 ```
 
 ### Dashboard API / New Day API
@@ -209,7 +209,7 @@ kubectl get nodes   # confirm 2 nodes Ready
 ```
 
 ### Dashboard Frontend — push goes to wrong repo
-`origin` in `/Users/kennpalm/source/th/ai-reporting-framework-angular` points to `TechHalo-Labs/ai-reporting-framework-angular`. **Always push to `pilgrim`:**
+`origin` in `${LOCAL_PROJECT_ROOT}/` points to `TechHalo-Labs/ai-reporting-framework-angular`. **Always push to `pilgrim`:**
 ```bash
 git push pilgrim release   # NOT origin
 ```
@@ -298,10 +298,10 @@ kubectl apply -f deploy/cert-manager/cluster-issuer.yaml
 
 ### 4. Update DNS
 Point all A records to the new LB IP (output of step 2):
-- `staging.studiocommander.app` → LB IP
-- `dash.studiocommander.info` → LB IP
-- `dash-api.studiocommander.info` → LB IP
-- `api.studiocommander.info` → LB IP
+- `${STAGING_FRONTEND_HOST}` → LB IP
+- `${DASHBOARD_FRONTEND_HOST}` → LB IP
+- `${DASHBOARD_API_HOST}` → LB IP
+- `api.${PRODUCT_DOMAIN}` → LB IP
 
 ```bash
 # If using Azure DNS:
@@ -324,22 +324,22 @@ kubectl create namespace dashboard-frontend --dry-run=client -o yaml | kubectl a
 Trigger CI/CD for each app (empty commit force-deploy):
 ```bash
 # SC Frontend
-cd /Users/kennpalm/source/tigerrock && git commit --allow-empty -m "Bootstrap redeploy" && git push github release
+cd ${LOCAL_PROJECT_ROOT}/ && git commit --allow-empty -m "Bootstrap redeploy" && git push github release
 
 # Dashboard Frontend
-cd /Users/kennpalm/source/th/ai-reporting-framework-angular && git commit --allow-empty -m "Bootstrap redeploy" && git push pilgrim release
+cd ${LOCAL_PROJECT_ROOT}/ && git commit --allow-empty -m "Bootstrap redeploy" && git push pilgrim release
 
 # Dashboard API + New Day API
-cd /Users/kennpalm/source/th/dashboard && git commit --allow-empty -m "Bootstrap redeploy" && git push origin main
-cd /Users/kennpalm/source/new-day-api && git commit --allow-empty -m "Bootstrap redeploy" && git push origin main
+cd ${LOCAL_PROJECT_ROOT}/ && git commit --allow-empty -m "Bootstrap redeploy" && git push origin main
+cd ${LOCAL_PROJECT_ROOT}/ && git commit --allow-empty -m "Bootstrap redeploy" && git push origin main
 ```
 
 ### 7. Verify
 ```bash
-curl -sk -o /dev/null -w "SC frontend:        %{http_code}\n" https://staging.studiocommander.app/
-curl -sk -o /dev/null -w "Dashboard frontend: %{http_code}\n" https://dash.studiocommander.info/
-curl -sk -o /dev/null -w "Dashboard API:      %{http_code}\n" https://dash-api.studiocommander.info/
-curl -sk -o /dev/null -w "New Day API:        %{http_code}\n" https://api.studiocommander.info/
+curl -sk -o /dev/null -w "SC frontend:        %{http_code}\n" https://${STAGING_FRONTEND_HOST}/
+curl -sk -o /dev/null -w "Dashboard frontend: %{http_code}\n" https://${DASHBOARD_FRONTEND_HOST}/
+curl -sk -o /dev/null -w "Dashboard API:      %{http_code}\n" https://${DASHBOARD_API_HOST}/
+curl -sk -o /dev/null -w "New Day API:        %{http_code}\n" https://api.${PRODUCT_DOMAIN}/
 ```
 All should return `200`. TLS certs may take 2–5 minutes after DNS propagation.
 
@@ -369,24 +369,24 @@ kubectl get svc -n ingress-nginx ingress-nginx-controller \
   -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
 
 # Force redeploy — SC frontend
-cd /Users/kennpalm/source/tigerrock
+cd ${LOCAL_PROJECT_ROOT}/
 git commit --allow-empty -m "Force redeploy" && git push github release
 
 # Force redeploy — Dashboard frontend (push to pilgrim, NOT origin)
-cd /Users/kennpalm/source/th/ai-reporting-framework-angular
+cd ${LOCAL_PROJECT_ROOT}/
 git commit --allow-empty -m "Force redeploy" && git push pilgrim release
 
 # Force redeploy — Dashboard API
-cd /Users/kennpalm/source/th/dashboard
+cd ${LOCAL_PROJECT_ROOT}/
 git commit --allow-empty -m "Force redeploy" && git push origin main
 
 # Force redeploy — New Day API
-cd /Users/kennpalm/source/new-day-api
+cd ${LOCAL_PROJECT_ROOT}/
 git commit --allow-empty -m "Force redeploy" && git push origin main
 
 # Smoke test all endpoints
-curl -sk -o /dev/null -w "SC frontend:        %{http_code}\n" https://staging.studiocommander.app/
-curl -sk -o /dev/null -w "Dashboard frontend: %{http_code}\n" https://dash.studiocommander.info/
-curl -sk -o /dev/null -w "Dashboard API:      %{http_code}\n" https://dash-api.studiocommander.info/
-curl -sk -o /dev/null -w "New Day API:        %{http_code}\n" https://api.studiocommander.info/
+curl -sk -o /dev/null -w "SC frontend:        %{http_code}\n" https://${STAGING_FRONTEND_HOST}/
+curl -sk -o /dev/null -w "Dashboard frontend: %{http_code}\n" https://${DASHBOARD_FRONTEND_HOST}/
+curl -sk -o /dev/null -w "Dashboard API:      %{http_code}\n" https://${DASHBOARD_API_HOST}/
+curl -sk -o /dev/null -w "New Day API:        %{http_code}\n" https://api.${PRODUCT_DOMAIN}/
 ```

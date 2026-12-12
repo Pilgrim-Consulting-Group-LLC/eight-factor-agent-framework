@@ -15,24 +15,24 @@ When the user says "deploy the dashboard API", "deploy the new day API", "push t
 ### Dashboard API
 | Property | Value |
 |---|---|
-| Local repo | `/Users/kennpalm/source/th/dashboard` |
+| Local repo | `${LOCAL_PROJECT_ROOT}/` |
 | GitHub repo | `Pilgrim-Consulting-Group-LLC/dashboard` |
 | Trigger branches | `release`, `main` |
 | K8s namespace | `dashboard` |
 | Helm release | `dashboard-api` |
 | Helm chart | `deploy/helm/dashboard-api/` |
-| URL | `https://dash-api.studiocommander.info` |
+| URL | `https://${DASHBOARD_API_HOST}` |
 
 ### New Day API
 | Property | Value |
 |---|---|
-| Local repo | `/Users/kennpalm/source/new-day-api` |
+| Local repo | `${LOCAL_PROJECT_ROOT}/` |
 | GitHub repo | `Pilgrim-Consulting-Group-LLC/new-day-api` |
 | Trigger branches | `release`, `main` |
 | K8s namespace | `newday` |
 | Helm release | `newday-api` |
 | Helm chart | `deploy/helm/newday-api/` |
-| URL | `https://api.studiocommander.info` |
+| URL | `https://api.${PRODUCT_DOMAIN}` |
 
 ---
 
@@ -45,18 +45,18 @@ Ask (or infer from context): **dashboard** or **newday**?
 Set variables:
 ```bash
 # For Dashboard API:
-REPO_PATH=/Users/kennpalm/source/th/dashboard
+REPO_PATH=${LOCAL_PROJECT_ROOT}/
 GH_REPO=Pilgrim-Consulting-Group-LLC/dashboard
 NS=dashboard
 HELM_RELEASE=dashboard-api
-URL=https://dash-api.studiocommander.info
+URL=https://${DASHBOARD_API_HOST}
 
 # For New Day API:
-REPO_PATH=/Users/kennpalm/source/new-day-api
+REPO_PATH=${LOCAL_PROJECT_ROOT}/
 GH_REPO=Pilgrim-Consulting-Group-LLC/new-day-api
 NS=newday
 HELM_RELEASE=newday-api
-URL=https://api.studiocommander.info
+URL=https://api.${PRODUCT_DOMAIN}
 ```
 
 ---
@@ -118,7 +118,7 @@ curl -sk -o /dev/null -w "HTTP: %{http_code}\n" "$URL/"
 # Auth smoke test (ABP Zero default creds)
 curl -s -X POST "${URL}/api/TokenAuth/Authenticate" \
   -H "Content-Type: application/json" \
-  -d '{"userNameOrEmailAddress":"admin","password":"123qwe"}' \
+  -d '{"userNameOrEmailAddress":"admin","password":"${SMOKE_TEST_PASSWORD}"}' \
   | python3 -c "import sys,json; d=json.load(sys.stdin); print('Login:', d['success'])"
 ```
 

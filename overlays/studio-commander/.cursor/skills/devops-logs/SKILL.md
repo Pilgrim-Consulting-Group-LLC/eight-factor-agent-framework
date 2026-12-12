@@ -14,10 +14,10 @@ When the user says "show me the logs", "what's crashing", "pod is failing", "Cra
 
 | Namespace | App | URL |
 |---|---|---|
-| `studiocommander-staging` | SC Frontend SPA | `staging.studiocommander.app` |
-| `dashboard-frontend` | Dashboard Frontend SPA | `dash.studiocommander.info` |
-| `dashboard` | Dashboard API | `dash-api.studiocommander.info` |
-| `newday` | New Day API | `api.studiocommander.info` |
+| `studiocommander-staging` | SC Frontend SPA | `${STAGING_FRONTEND_HOST}` |
+| `dashboard-frontend` | Dashboard Frontend SPA | `${DASHBOARD_FRONTEND_HOST}` |
+| `dashboard` | Dashboard API | `${DASHBOARD_API_HOST}` |
+| `newday` | New Day API | `api.${PRODUCT_DOMAIN}` |
 
 ---
 

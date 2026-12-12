@@ -6,8 +6,8 @@
 |---|---|---|
 | `devops-auth` | `.cursor/skills/devops-auth/SKILL.md` | Need to authenticate az, gh, or kubectl before any platform operation |
 | `devops-status` | `.cursor/skills/devops-status/SKILL.md` | Checking health of any or all deployments (all 4 apps) |
-| `devops-deploy-frontend` | `.cursor/skills/devops-deploy-frontend/SKILL.md` | Deploying the **SC Frontend SPA** (`staging.studiocommander.app`) |
-| `devops-deploy-dashboard-frontend` | `.cursor/skills/devops-deploy-dashboard-frontend/SKILL.md` | Deploying the **Dashboard Frontend SPA** (`dash.studiocommander.info`) |
+| `devops-deploy-frontend` | `.cursor/skills/devops-deploy-frontend/SKILL.md` | Deploying the **SC Frontend SPA** (`${STAGING_FRONTEND_HOST}`) |
+| `devops-deploy-dashboard-frontend` | `.cursor/skills/devops-deploy-dashboard-frontend/SKILL.md` | Deploying the **Dashboard Frontend SPA** (`${DASHBOARD_FRONTEND_HOST}`) |
 | `devops-deploy-api` | `.cursor/skills/devops-deploy-api/SKILL.md` | Deploying the Dashboard API or New Day API |
 | `devops-logs` | `.cursor/skills/devops-logs/SKILL.md` | Viewing logs, diagnosing crashes, CrashLoopBackOff |
 | `devops-rollback` | `.cursor/skills/devops-rollback/SKILL.md` | Rolling back a Helm release to a previous revision |

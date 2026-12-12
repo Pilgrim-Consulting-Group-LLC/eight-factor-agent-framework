@@ -151,7 +151,7 @@ az postgres flexible-server backup list \
 
 ```bash
 # From the local dashboard repo
-cd /Users/kennpalm/source/th/dashboard/src/Prism.Migrator
+cd ${LOCAL_PROJECT_ROOT}/
 
 # Set connection string
 export ConnectionStrings__Default="Host=psql-dashboard-staging.postgres.database.azure.com;Database=DashboardDb;Username=prismadmin;Password=<app-password>;SSL Mode=Require;Trust Server Certificate=true"

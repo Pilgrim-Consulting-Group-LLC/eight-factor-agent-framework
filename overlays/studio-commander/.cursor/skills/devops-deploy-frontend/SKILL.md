@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Deploy or redeploy the Studio Commander Angular SPA to `staging.studiocommander.app`.
+Deploy or redeploy the Studio Commander Angular SPA to `${STAGING_FRONTEND_HOST}`.
 
 ## When to use
 
@@ -14,13 +14,13 @@ When the user says "deploy the frontend", "push the frontend", "release the fron
 
 | Property | Value |
 |---|---|
-| Local repo | `/Users/kennpalm/source/tigerrock` |
+| Local repo | `${LOCAL_PROJECT_ROOT}/` |
 | Primary remote | `origin` → Bitbucket (`thegrowthteam/tigerrock`) |
 | Deploy remote | `github` → `https://github.com/intrust/new-day.git` |
 | Trigger branch | `release` (push to `github` remote) |
 | K8s namespace | `studiocommander-staging` |
 | Helm release | `studiocommander-staging` |
-| URL | `https://staging.studiocommander.app` |
+| URL | `https://${STAGING_FRONTEND_HOST}` |
 
 ---
 
@@ -39,7 +39,7 @@ gh auth status                         # must be "intrust"
 ### Step 2 — Check current branch and status
 
 ```bash
-cd /Users/kennpalm/source/tigerrock
+cd ${LOCAL_PROJECT_ROOT}/
 git status
 git log --oneline -5
 git branch
@@ -52,7 +52,7 @@ Confirm you are on `release` (or the branch to deploy from) and it is clean / up
 ### Step 3 — Push to GitHub to trigger CI/CD
 
 ```bash
-cd /Users/kennpalm/source/tigerrock
+cd ${LOCAL_PROJECT_ROOT}/
 git push github release   # triggers deploy-staging-release.yml
 ```
 
@@ -84,7 +84,7 @@ kubectl rollout status deployment \
   --timeout=5m
 
 curl -sk -o /dev/null -w "Frontend HTTP: %{http_code}\n" \
-  https://staging.studiocommander.app/
+  https://${STAGING_FRONTEND_HOST}/
 ```
 
 **Expected:** `HTTP 200`

@@ -68,10 +68,10 @@ kubectl get nodes   # verify
 
 | App | Repo | Local path | URL | Namespace |
 |---|---|---|---|---|
-| **SC Frontend** | `intrust/new-day` (GitHub) | `/Users/kennpalm/source/tigerrock` | `staging.studiocommander.app` | `studiocommander-staging` |
-| **Dashboard Frontend** | `Pilgrim-Consulting-Group-LLC/dashboard-frontend` | `/Users/kennpalm/source/th/ai-reporting-framework-angular` | `dash.studiocommander.info` | `dashboard-frontend` |
-| **Dashboard API** | `Pilgrim-Consulting-Group-LLC/dashboard` | `/Users/kennpalm/source/th/dashboard` | `dash-api.studiocommander.info` | `dashboard` |
-| **New Day API** | `Pilgrim-Consulting-Group-LLC/new-day-api` | `/Users/kennpalm/source/new-day-api` | `api.studiocommander.info` | `newday` |
+| **SC Frontend** | `intrust/new-day` (GitHub) | `${LOCAL_PROJECT_ROOT}/` | `${STAGING_FRONTEND_HOST}` | `studiocommander-staging` |
+| **Dashboard Frontend** | `Pilgrim-Consulting-Group-LLC/dashboard-frontend` | `${LOCAL_PROJECT_ROOT}/` | `${DASHBOARD_FRONTEND_HOST}` | `dashboard-frontend` |
+| **Dashboard API** | `Pilgrim-Consulting-Group-LLC/dashboard` | `${LOCAL_PROJECT_ROOT}/` | `${DASHBOARD_API_HOST}` | `dashboard` |
+| **New Day API** | `Pilgrim-Consulting-Group-LLC/new-day-api` | `${LOCAL_PROJECT_ROOT}/` | `api.${PRODUCT_DOMAIN}` | `newday` |
 
 > Dashboard Frontend pushes go to the **`pilgrim` remote** inside the `ai-reporting-framework-angular` local repo. The `origin` there points to `TechHalo-Labs/ai-reporting-framework-angular` — always push to `pilgrim` for deployments.
 

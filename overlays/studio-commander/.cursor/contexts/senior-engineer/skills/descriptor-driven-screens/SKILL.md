@@ -178,7 +178,7 @@ The `allPermissionNameValues()` helper automatically picks up the new key, grant
 
 ```bash
 # From the workspace root
-cd /Users/kennpalm/source/tigerrock/frontend
+cd ${LOCAL_PROJECT_ROOT}/
 npm run generate:screens
 ```
 
@@ -199,18 +199,18 @@ The generator (`tools/generator/index.ts` via `tsx`) will:
 
 ```bash
 # 1. Full type check — must be zero errors before filing done
-cd /Users/kennpalm/source/tigerrock/frontend
+cd ${LOCAL_PROJECT_ROOT}/
 npx tsc --noEmit 2>&1 && echo "✓ Zero TypeScript errors"
 
 # 2. Generator unit tests (twin-run + golden SHA-256)
-cd /Users/kennpalm/source/tigerrock/tools/generator
+cd ${LOCAL_PROJECT_ROOT}/
 npm test
 ```
 
 If the generator tests fail with **"golden hash mismatch"**, update the hash:
 
 ```bash
-cd /Users/kennpalm/source/tigerrock/tools/generator
+cd ${LOCAL_PROJECT_ROOT}/
 npm run generate          # produces fresh aggregate
 npm test 2>&1 | grep "actual"   # copy the 'actual' SHA-256 from the error output
 # Paste it into: tools/generator/fixtures/golden/v2-aggregates.sha256
@@ -222,7 +222,7 @@ npm test                  # must now pass
 ## Step 6 — Start the dev server and smoke-test
 
 ```bash
-cd /Users/kennpalm/source/tigerrock/frontend
+cd ${LOCAL_PROJECT_ROOT}/
 npm start    # alias for ng serve — listens on http://localhost:4200
 ```
 
