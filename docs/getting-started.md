@@ -21,7 +21,15 @@ cd eight-factor-agent-framework
 
 This merges `framework/.cursor` into `my-app/.cursor`. Existing files with the same path are overwritten — commit or back up first.
 
-## 3. Initialize local-only state
+## 3. Configure stack profile
+
+Edit `.cursor/STACK.md` (created from `STACK.template.md` on install): paths, verifier commands, database engine, enabled packs.
+
+```bash
+/path/to/eight-factor-agent-framework/scripts/qa-target-repo.sh --target .
+```
+
+## 4. Initialize local-only state
 
 ```bash
 cd ~/src/my-app
@@ -31,7 +39,7 @@ cp .cursor/registers/projects.template.json .cursor/registers/projects.json
 
 Keep `projects.json` and filled registers **out of git** (add to `.gitignore` if your team stores them locally).
 
-## 4. Configure optional knowledge base
+## 5. Configure optional knowledge base
 
 ```bash
 export GOOGLE_DRIVE_FOLDER_ID="your-team-folder-id"
@@ -40,7 +48,7 @@ export GOOGLE_DRIVE_FOLDER_ID="your-team-folder-id"
 
 Agents will only sync when the user explicitly approves running `sync-knowledge-base.sh`.
 
-## 5. Invoke personas in Cursor
+## 6. Invoke personas in Cursor
 
 - Mention the role: e.g. “Act as senior PM and run project inception.”
 - Or pin rules: enable `senior-pm.mdc` for the session.

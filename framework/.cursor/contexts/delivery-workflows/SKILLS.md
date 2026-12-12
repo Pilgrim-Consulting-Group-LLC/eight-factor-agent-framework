@@ -1,9 +1,10 @@
-# Delivery workflows — Skills registry (8figure)
+# Delivery workflows — Skills registry (8FA)
 
 Skills live under `skills/<name>/SKILL.md`. Use them for CI, PR, merge, and ship work. Pair with [`REPO-COMMANDS.md`](REPO-COMMANDS.md).
 
 | Skill | Directory | When |
 |-------|-----------|------|
+| Adoption assessment | `skills/adoption-assessment` | First-time 8FA install or repo onboarding QA |
 | Fix CI | `skills/fix-ci` | Branch checks failed and need focused remediation |
 | Loop on CI | `skills/loop-on-ci` | Watch CI and iterate until green |
 | Check compiler errors | `skills/check-compiler-errors` | Run compile/typecheck/lint commands before merge |

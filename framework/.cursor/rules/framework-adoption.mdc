@@ -1,0 +1,20 @@
+---
+description: 8FA adoption — when installing or assessing 8FA on a repo, read STACK.md and run adoption-assessment before bulk changes.
+alwaysApply: false
+---
+
+# 8FA Framework adoption
+
+## When this applies
+
+- User asks to "adopt 8FA", "install cursor framework", or "improve AI instructions"
+- First session after `install-framework.sh` on an existing codebase
+
+## Required steps
+
+1. Ensure `.cursor/STACK.md` exists (from `STACK.template.md`).
+2. Run or simulate: `eight-factor-agent-framework/scripts/qa-target-repo.sh --target <repo-root>` and share the report.
+3. Use skill: `.cursor/contexts/delivery-workflows/skills/adoption-assessment/SKILL.md`
+4. Prefer **selective** persona adoption over blind full-tree merge when conflicts exist.
+
+Do not overwrite the team's existing `AGENTS.md` / rules without a documented merge plan.

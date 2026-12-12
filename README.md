@@ -20,13 +20,16 @@ Extracted and generalized from production use on full-stack web products. The po
 ```bash
 git clone https://github.com/Pilgrim-Consulting-Group-LLC/eight-factor-agent-framework.git
 cd eight-factor-agent-framework
-./scripts/validate-framework.sh
+./scripts/qa-framework.sh          # maintainers: full QA gate
+./scripts/validate-framework.sh    # quick structure check
 
 # Install into an existing repo (merge copy)
 ./scripts/install-framework.sh --target /path/to/your-repo
 ```
 
-Open the repo in **Cursor**. Persona rules under `.cursor/rules/` activate by filename/glob; skills are loaded when relevant per skill `description` frontmatter.
+Open the repo in **Cursor**. Persona rules under `.cursor/rules/` activate by filename/glob; skills load when descriptions match the task.
+
+**Any codebase:** after install, fill `.cursor/STACK.md` and run `scripts/qa-target-repo.sh --target /path/to/repo`. Use skills **adoption-assessment** and **codebase-improvement-audit** in Cursor to propose improvements.
 
 ## Documentation
 
@@ -39,6 +42,8 @@ Open the repo in **Cursor**. Persona rules under `.cursor/rules/` activate by fi
 | [docs/customization.md](docs/customization.md) | New skills, personas, overlays |
 | [docs/governance.md](docs/governance.md) | Versioning, contributions, security |
 | [docs/AUDIT-FINDINGS.md](docs/AUDIT-FINDINGS.md) | Source audit notes |
+| [docs/qa-adoption.md](docs/qa-adoption.md) | Rollout checklist for other teams |
+| [docs/vendor-sync.md](docs/vendor-sync.md) | Updating framework in product repos |
 | [framework/.cursor/HOW-THE-FRAMEWORK-WORKS.md](framework/.cursor/HOW-THE-FRAMEWORK-WORKS.md) | Runtime behavior (in-tree) |
 
 ## Repository layout

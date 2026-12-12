@@ -7,8 +7,7 @@
 # explicitly asked to sync/download the knowledge base.
 #
 # Tooling (venv) and the cache both live outside the repos so nothing is ever
-# committed. The script can be copied verbatim into any of the four repos
-# (new-day, new-day-api, staff-mobile-app, student-mobile-app); all paths are
+# committed. The script works in any repo that vendors this skill; all paths are
 # derived from the script's own location, so it works on any machine and in
 # any workspace folder. The cache lands in the PARENT folder of the repo
 # (i.e. the workspace folder that contains the repos).

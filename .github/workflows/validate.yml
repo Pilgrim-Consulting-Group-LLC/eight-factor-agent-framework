@@ -13,5 +13,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y ripgrep
-      - name: Validate structure and scrub patterns
-        run: ./scripts/validate-framework.sh
+      - name: Full framework QA
+        run: ./scripts/qa-framework.sh

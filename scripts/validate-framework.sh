@@ -10,9 +10,12 @@ fail() { log "FAIL: $*"; FAIL=1; }
 log "Validating 8FA framework at $FRAMEWORK"
 
 # Required top-level docs
-for f in README.md HOW-THE-FRAMEWORK-WORKS.md ORCHESTRATION.md; do
+for f in README.md HOW-THE-FRAMEWORK-WORKS.md ORCHESTRATION.md STACK.template.md; do
   [[ -f "$FRAMEWORK/$f" ]] || fail "missing $f"
 done
+
+[[ -f "$FRAMEWORK/contexts/delivery-workflows/skills/adoption-assessment/SKILL.md" ]] \
+  || fail "missing adoption-assessment skill"
 
 # Persona rules
 for rule in senior-architect senior-pm senior-qa senior-security-manager senior-engineer \

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
+### Added
+
+- `STACK.template.md` / auto `STACK.md` on install for stack-agnostic engineer and DBA personas.
+- `qa-framework.sh`, `qa-target-repo.sh`, `detect-stack.sh` for adoption QA on any repo.
+- Skills: **adoption-assessment**, **codebase-improvement-audit**; rule `framework-adoption.mdc`.
+- `generate-catalog.sh`, `tests/test-install-validate.sh`, `overlays/_template/`, docs `qa-adoption.md` and `vendor-sync.md`.
+
+### Changed
+
+- **senior-engineer** and **senior-dba** rules/CONTEXT generalized for multi-stack use.
+- CI runs full `qa-framework.sh`.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

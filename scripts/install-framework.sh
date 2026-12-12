@@ -42,6 +42,11 @@ if [[ -n "$OVERLAY" ]]; then
   rsync "${RSYNC_FLAGS[@]}" "$ODIR/" "$DEST/"
 fi
 
+# Stack profile
+if [[ ! -f "$DEST/STACK.md" && -f "$DEST/STACK.template.md" && "$DRY_RUN" -eq 0 ]]; then
+  cp "$DEST/STACK.template.md" "$DEST/STACK.md"
+fi
+
 # Bootstrap empty register if missing
 if [[ ! -f "$DEST/registers/projects.json" && -f "$DEST/registers/projects.template.json" ]]; then
   if [[ "$DRY_RUN" -eq 0 ]]; then
@@ -49,4 +54,21 @@ if [[ ! -f "$DEST/registers/projects.json" && -f "$DEST/registers/projects.templ
   fi
 fi
 
+if [[ "$DRY_RUN" -eq 0 ]]; then
+  GITIGNORE="$TARGET/.gitignore"
+  suggest=(
+    '.cursor/registers/projects.json'
+    '.cursor/registers/PROJECT-REGISTER.md'
+    'knowledge-base/'
+    '.kb-tooling/'
+  )
+  for line in "${suggest[@]}"; do
+    if [[ -f "$GITIGNORE" ]] && grep -qxF "$line" "$GITIGNORE" 2>/dev/null; then
+      continue
+    fi
+    echo "Consider adding to .gitignore: $line"
+  done
+fi
+
 echo "Installed framework into $DEST"
+echo "Next: edit .cursor/STACK.md and REPO-COMMANDS.md; run qa-target-repo.sh --target $TARGET"

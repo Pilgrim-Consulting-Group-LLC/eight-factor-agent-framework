@@ -16,6 +16,7 @@ Load only skills relevant to the task.
 
 | Skill | Directory | When |
 |-------|-----------|------|
+| Codebase improvement audit | `skills/codebase-improvement-audit` | Brownfield health review: security, CI, architecture, AI config; prioritized improvement backlog |
 | SOLID audit | `skills/solid-audit` | Audit code for SOLID compliance using 8FA-SOLID-01; find violations, anti-patterns, and principle tensions |
 | Standards conformance audit | `skills/standards-conformance-audit` | Run REVIEW-CHECKLIST against a PR or completed unit; fill Y/N/NA per check; find failures |
 | Simplicity audit | `skills/simplicity-audit` | Run 8FA-SA-01 scorecard against a design, framework change, or new process/shard addition |

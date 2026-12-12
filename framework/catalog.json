@@ -1,0 +1,558 @@
+{
+  "version": 1,
+  "skill_count": 92,
+  "skills": [
+    {
+      "name": "adoption-assessment",
+      "path": "contexts/delivery-workflows/skills/adoption-assessment/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ">-"
+    },
+    {
+      "name": "check-compiler-errors",
+      "path": "contexts/delivery-workflows/skills/check-compiler-errors/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "deslop",
+      "path": "contexts/delivery-workflows/skills/deslop/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "fix-ci",
+      "path": "contexts/delivery-workflows/skills/fix-ci/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "fix-merge-conflicts",
+      "path": "contexts/delivery-workflows/skills/fix-merge-conflicts/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "get-pr-comments",
+      "path": "contexts/delivery-workflows/skills/get-pr-comments/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "loop-on-ci",
+      "path": "contexts/delivery-workflows/skills/loop-on-ci/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "new-branch-and-pr",
+      "path": "contexts/delivery-workflows/skills/new-branch-and-pr/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "review-and-ship",
+      "path": "contexts/delivery-workflows/skills/review-and-ship/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "run-smoke-tests",
+      "path": "contexts/delivery-workflows/skills/run-smoke-tests/SKILL.md",
+      "persona": "delivery-workflows",
+      "description": ""
+    },
+    {
+      "name": "autonomous-run",
+      "path": "contexts/initiative-manager/skills/autonomous-run/SKILL.md",
+      "persona": "initiative-manager",
+      "description": ""
+    },
+    {
+      "name": "launch-subproject",
+      "path": "contexts/initiative-manager/skills/launch-subproject/SKILL.md",
+      "persona": "initiative-manager",
+      "description": ""
+    },
+    {
+      "name": "orient",
+      "path": "contexts/initiative-manager/skills/orient/SKILL.md",
+      "persona": "initiative-manager",
+      "description": ""
+    },
+    {
+      "name": "codebase-improvement-audit",
+      "path": "contexts/senior-architect/skills/codebase-improvement-audit/SKILL.md",
+      "persona": "senior-architect",
+      "description": ">-"
+    },
+    {
+      "name": "cross-stack-risk-assessment",
+      "path": "contexts/senior-architect/skills/cross-stack-risk-assessment/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "general-architect-guidance",
+      "path": "contexts/senior-architect/skills/general-guidance/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "over-architecture-check",
+      "path": "contexts/senior-architect/skills/over-architecture-check/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "pattern-selection",
+      "path": "contexts/senior-architect/skills/pattern-selection/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "pr-architecture-review",
+      "path": "contexts/senior-architect/skills/pr-architecture-review/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "project-decomposition",
+      "path": "contexts/senior-architect/skills/project-decomposition/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "security-triage-validate-phase",
+      "path": "contexts/senior-architect/skills/security-triage/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "simplicity-audit",
+      "path": "contexts/senior-architect/skills/simplicity-audit/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "solid-audit",
+      "path": "contexts/senior-architect/skills/solid-audit/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "standards-conformance-audit",
+      "path": "contexts/senior-architect/skills/standards-conformance-audit/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "standards-selection",
+      "path": "contexts/senior-architect/skills/standards-selection/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "unit-of-work-review",
+      "path": "contexts/senior-architect/skills/unit-of-work-review/SKILL.md",
+      "persona": "senior-architect",
+      "description": ""
+    },
+    {
+      "name": "backup-restore",
+      "path": "contexts/senior-dba/skills/backup-restore/SKILL.md",
+      "persona": "senior-dba",
+      "description": ""
+    },
+    {
+      "name": "connection-management",
+      "path": "contexts/senior-dba/skills/connection-management/SKILL.md",
+      "persona": "senior-dba",
+      "description": ""
+    },
+    {
+      "name": "general-guidance",
+      "path": "contexts/senior-dba/skills/general-guidance/SKILL.md",
+      "persona": "senior-dba",
+      "description": ""
+    },
+    {
+      "name": "migration-management",
+      "path": "contexts/senior-dba/skills/migration-management/SKILL.md",
+      "persona": "senior-dba",
+      "description": ""
+    },
+    {
+      "name": "query-analysis",
+      "path": "contexts/senior-dba/skills/query-analysis/SKILL.md",
+      "persona": "senior-dba",
+      "description": ""
+    },
+    {
+      "name": "schema-reference",
+      "path": "contexts/senior-dba/skills/schema-reference/SKILL.md",
+      "persona": "senior-dba",
+      "description": ""
+    },
+    {
+      "name": "waddler-clickhouse",
+      "path": "contexts/senior-dba/skills/waddler-clickhouse/SKILL.md",
+      "persona": "senior-dba",
+      "description": ""
+    },
+    {
+      "name": "completion-report",
+      "path": "contexts/senior-engineer/skills/completion-report/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "general-engineer-guidance",
+      "path": "contexts/senior-engineer/skills/general-guidance/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "implement-unit",
+      "path": "contexts/senior-engineer/skills/implement-unit/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "read-task-brief",
+      "path": "contexts/senior-engineer/skills/read-task-brief/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "review-solution-by-architect",
+      "path": "contexts/senior-engineer/skills/request-architect-solution-review/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "request-qa-review-of-all-work-units-complete-so-far",
+      "path": "contexts/senior-engineer/skills/request-qa-review-all-units/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "request-qa-review-of-this-work-unit",
+      "path": "contexts/senior-engineer/skills/request-qa-review-unit/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "request-security-review-of-this-work-unit",
+      "path": "contexts/senior-engineer/skills/request-security-review-unit/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "request-standards-review-by-architect",
+      "path": "contexts/senior-engineer/skills/request-standards-review/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "sentry-debug-loop-engineer",
+      "path": "contexts/senior-engineer/skills/sentry-debug-loop/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "standards-check-local-enforcement",
+      "path": "contexts/senior-engineer/skills/standards-check/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "write-tests",
+      "path": "contexts/senior-engineer/skills/write-tests/SKILL.md",
+      "persona": "senior-engineer",
+      "description": ""
+    },
+    {
+      "name": "external-llm-consultation-consult-claude",
+      "path": "contexts/senior-pm/skills/external-llm-consultation/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "general-pm-guidance",
+      "path": "contexts/senior-pm/skills/general-guidance/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "implementation-readiness-audit",
+      "path": "contexts/senior-pm/skills/implementation-readiness-audit/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "project-inception",
+      "path": "contexts/senior-pm/skills/project-inception/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "project-register",
+      "path": "contexts/senior-pm/skills/project-register/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "rolling-wave-decomposition",
+      "path": "contexts/senior-pm/skills/rolling-wave-decomposition/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "scope-clarification",
+      "path": "contexts/senior-pm/skills/scope-clarification/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "sprint-close-architect-review",
+      "path": "contexts/senior-pm/skills/sprint-close-architect-review/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "sprint-reflection",
+      "path": "contexts/senior-pm/skills/sprint-reflection/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "unit-brief-authoring",
+      "path": "contexts/senior-pm/skills/unit-brief-authoring/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "unit-handoff",
+      "path": "contexts/senior-pm/skills/unit-handoff/SKILL.md",
+      "persona": "senior-pm",
+      "description": ""
+    },
+    {
+      "name": "ai-code-review-quality-check",
+      "path": "contexts/senior-qa/skills/ai-code-review-quality-check/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "autonomous-sprint-verification-qa",
+      "path": "contexts/senior-qa/skills/autonomous-sprint-verification/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "autonomous-wu-verification-qa",
+      "path": "contexts/senior-qa/skills/autonomous-wu-verification/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "ci-gates-review",
+      "path": "contexts/senior-qa/skills/ci-gates-review/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "coverage-audit",
+      "path": "contexts/senior-qa/skills/coverage-audit/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "general-qa-guidance",
+      "path": "contexts/senior-qa/skills/general-guidance/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "performance-verification-review",
+      "path": "contexts/senior-qa/skills/performance-verification-review/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "pr-completion-report-review",
+      "path": "contexts/senior-qa/skills/pr-completion-report-review/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "regression-impact-analysis",
+      "path": "contexts/senior-qa/skills/regression-impact-analysis/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "sentry-issue-verification",
+      "path": "contexts/senior-qa/skills/sentry-issue-verification/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "smoke-browser-journey-review",
+      "path": "contexts/senior-qa/skills/smoke-browser-journey-review/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "test-data-and-environment-review",
+      "path": "contexts/senior-qa/skills/test-data-environment-review/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "test-plan-generation",
+      "path": "contexts/senior-qa/skills/test-plan-generation/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "unit-of-work-audit-qa",
+      "path": "contexts/senior-qa/skills/unit-of-work-audit/SKILL.md",
+      "persona": "senior-qa",
+      "description": ""
+    },
+    {
+      "name": "auth-and-session-review",
+      "path": "contexts/senior-security-manager/skills/auth-session-review/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "autonomous-sprint-security-review",
+      "path": "contexts/senior-security-manager/skills/autonomous-sprint-security-review/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "autonomous-wu-security-review",
+      "path": "contexts/senior-security-manager/skills/autonomous-wu-security-review/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "browser-and-api-exposure-review",
+      "path": "contexts/senior-security-manager/skills/browser-api-exposure-review/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "ci-security-pipeline",
+      "path": "contexts/senior-security-manager/skills/ci-security-pipeline/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "dependency-and-supply-chain-review",
+      "path": "contexts/senior-security-manager/skills/dependency-review/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "dynamic-security-testing",
+      "path": "contexts/senior-security-manager/skills/dynamic-security-testing/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "general-security-guidance",
+      "path": "contexts/senior-security-manager/skills/general-guidance/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "owasp-api-checklist-review",
+      "path": "contexts/senior-security-manager/skills/owasp-api-checklist-review/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "pre-commit-security-review",
+      "path": "contexts/senior-security-manager/skills/pre-commit-security-review/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "secrets-and-config-review",
+      "path": "contexts/senior-security-manager/skills/secrets-config-review/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "semgrep-scan-and-triage",
+      "path": "contexts/senior-security-manager/skills/semgrep-scan-and-triage/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "snyk-scan-and-triage",
+      "path": "contexts/senior-security-manager/skills/snyk-scan-and-triage/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "supply-chain-audit",
+      "path": "contexts/senior-security-manager/skills/supply-chain-audit/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "threat-modeling-lightweight",
+      "path": "contexts/senior-security-manager/skills/threat-modeling-light/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "unit-of-work-audit-security",
+      "path": "contexts/senior-security-manager/skills/unit-of-work-audit/SKILL.md",
+      "persona": "senior-security-manager",
+      "description": ""
+    },
+    {
+      "name": "general-guidance-vibe-coder",
+      "path": "contexts/vibe-coder/skills/general-guidance/SKILL.md",
+      "persona": "vibe-coder",
+      "description": ""
+    },
+    {
+      "name": "vibe-code",
+      "path": "contexts/vibe-coder/skills/vibe-code/SKILL.md",
+      "persona": "vibe-coder",
+      "description": ""
+    },
+    {
+      "name": "vibe-refactor",
+      "path": "contexts/vibe-coder/skills/vibe-refactor/SKILL.md",
+      "persona": "vibe-coder",
+      "description": ""
+    },
+    {
+      "name": "knowledge-base",
+      "path": "skills/knowledge-base/SKILL.md",
+      "persona": null,
+      "description": ">-"
+    },
+    {
+      "name": "over-architecture-check",
+      "path": "stack-packs/simplicity-audit-pack/skills/over-architecture-check/SKILL.md",
+      "persona": null,
+      "description": ""
+    },
+    {
+      "name": "simplicity-audit",
+      "path": "stack-packs/simplicity-audit-pack/skills/simplicity-audit/SKILL.md",
+      "persona": null,
+      "description": ""
+    }
+  ]
+}
