@@ -1,0 +1,8 @@
+---
+description: 8figure TypeScript rule — keep imports at the top of the module and avoid inline imports.
+alwaysApply: false
+---
+
+# 8figure TypeScript — No inline imports
+
+For TypeScript and React modules, place imports at the top of the file. Avoid inline imports in function bodies, type annotations, or interface fields unless there is a documented circular-dependency reason.

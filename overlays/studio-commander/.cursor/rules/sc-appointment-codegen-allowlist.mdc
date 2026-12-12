@@ -1,0 +1,39 @@
+---
+description: Appointments feature — descriptor-registered extensions vs codegen-owned surface (fleet entity)
+alwaysApply: false
+---
+
+# Appointments codegen allowlist (`features/appointment/`)
+
+Appointments fleet uses **`emitWorkspace: true`** (`appointment-v2.descriptor.json`). The generator owns workspace shells, list/detail shells, list-item, routes, and merges **`classHooks`** into `appointment-list.component.ts` on each `npm run generate:screens`. Stub, tokens, domain model, and list hook class are **descriptor-registered extensions** — skipped via:
+
+- **Source of truth:** `codegen.registeredExtensions[]` in `appointment-v2.descriptor.json`
+- **`skipTokenStubEmit: true`** — excludes appointment from `generated-stub-feature-providers.ts`
+- **Fleet preserve merge:** `tools/generator/v2-workspace/preserve-emit-registry.ts` (loads appointment descriptor at runtime)
+
+Member-scoped appointment CRUD lives under **`features/members/`** — see `sc-members-codegen-allowlist.mdc` (`member-tab-appointments`, shared `appointment.stub.service.ts`).
+
+## Descriptor-registered extensions
+
+| Extension id | Kind | Preserve paths | Notes |
+|--------------|------|----------------|-------|
+| `appointment-stub` | stub | `appointment.stub.service.ts` | Fleet + member + prospect mutations |
+| `appointment-tokens` | stub | `appointment.tokens.ts` | `IAppointmentService` contracts |
+| `appointment-model` | stub | `appointment.model.ts` | Domain DTOs |
+| `appointment-list-hooks` | hook | `appointment-list.class.ts` | Merged via `codegen.extensions.classHooks` |
+| `shell-di-appointment-token` | di-note | (none — not emitted) | `shell-adapters.ts` token provider |
+
+## Codegen-owned (regenerated)
+
+- `appointment-list/appointment-list.component.{ts,html,scss}` — merged with `classHooks` each run
+- `appointment-list-item/**`, workspace, detail shells, routes per manifest
+
+## Shell DI
+
+Documented in `registeredExtensions` id `shell-di-appointment-token`. `APPOINTMENT_SERVICE_TOKEN` must be registered in `provideStubFeatureServices()` — `providedIn: 'root'` on `AppointmentStubService` does not satisfy token injection.
+
+## Adding fleet behaviour
+
+1. Extend `appointment-v2.descriptor.json` (`registeredExtensions` and/or `extensions.classHooks`).
+2. Run `npm run generate:screens` from `frontend/`.
+3. When stub/tokens become codegen-native, remove `skipTokenStubEmit` and the corresponding `registeredExtensions` entries.

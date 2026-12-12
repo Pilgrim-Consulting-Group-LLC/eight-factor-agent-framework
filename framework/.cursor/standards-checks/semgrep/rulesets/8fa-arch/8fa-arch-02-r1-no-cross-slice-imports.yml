@@ -1,0 +1,46 @@
+# 8FA-ARCH-02 R1: no cross-slice deep imports
+# --------------------------------------------
+# Catches TypeScript imports that cross module-slice boundaries by importing
+# directly from another slice's internal files. Only a slice's `ports.ts`
+# (or `*.ports.ts`) file is the legal cross-slice surface.
+#
+# Example violation:
+#   import { AgencyService } from '../agency/service';   // WRONG
+# Legal pattern:
+#   import { AgencyPort } from '../agency/ports';        // OK
+#
+# This rule applies to files under src/server/_modules/**. Before the
+# _modules/ directory is populated, no matches will fire.
+#
+# Pass / fail fixtures: ./fixtures/8fa-arch-02-r1-no-cross-slice-imports/
+#
+# Linked 8FA-* IDs: 8FA-ARCH-02 (ports-and-adapters boundaries).
+# Owner: Senior Standards Process Engineer.
+
+rules:
+  - id: 8fa-arch-02-r1-no-cross-slice-imports
+    severity: ERROR
+    languages: [typescript]
+    message: >-
+      8FA-ARCH-02 R1: cross-slice deep import detected. Only a slice's
+      ports.ts (or *.ports.ts) is importable from another slice.
+      Replace this import with the slice's ports file, or route through
+      a tRPC procedure. See 8FA-ARCH-02 for the boundary contract.
+    metadata:
+      shard: 8FA-ARCH-02
+      rule_number: R1
+      author: standards-process-engineer
+    paths:
+      include:
+        - "/src/server/_modules/**/*.ts"
+        - "/.cursor/standards-checks/semgrep/fixtures/**/*.ts"
+        - "/.cursor/standards-checks/semgrep/rulesets/**/fixtures/**/*.ts"
+      exclude:
+        - "/src/server/_modules/**/*.test.ts"
+        - "/src/server/_modules/**/*.spec.ts"
+        - "/src/server/_modules/**/__tests__/**"
+        - "**/node_modules/**"
+    # Match: from '../<something>/<non-ports-file>'
+    # i.e. the import path goes up one directory (crossing a module boundary)
+    # and the final path segment is NOT "ports", "ports.ts", or "ports.js".
+    pattern-regex: "from ['\"](\\.\\./[^/\"']+/(?!ports(\\.(ts|js))?['\"])[^\"'/]+)['\"]"

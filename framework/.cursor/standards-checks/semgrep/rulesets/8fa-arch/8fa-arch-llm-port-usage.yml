@@ -1,0 +1,38 @@
+# 8FA-ARCH-LLM-PORT: no direct invokeLLM calls outside permitted files
+# -------------------------------------------------------------------
+# Enforces ADR-007: all LLM invocations in server-side code MUST go through
+# the LLMPort interface. The only files allowed to call invokeLLM() directly
+# are:
+#   - src/server/_core/llm.ts (the implementation)
+#   - src/server/composition/adapters/forgeLLM.ts (the ForgeAdapter)
+#
+# All other files must call ctx.llm.invoke() (tRPC procedures) or accept
+# llm: LLMPort as a parameter and call llm.invoke() (non-tRPC entry points).
+#
+# Pass / fail fixtures: ./fixtures/8fa-arch-llm-port/{pass,fail}/
+#
+# Linked 8FA-* IDs: 8FA-ARCH-01, ADR-007.
+# Owner: Senior Standards Process Engineer.
+
+rules:
+  - id: 8fa-arch-llm-port-usage
+    severity: ERROR
+    languages: [typescript, javascript]
+    message: >-
+      8FA-ARCH/ADR-007: direct invokeLLM() call or import detected. All LLM
+      invocations must go through the LLMPort interface. Use ctx.llm.invoke()
+      inside tRPC procedures, or accept llm: LLMPort as a parameter in
+      standalone functions. Only src/server/_core/llm.ts and
+      src/server/composition/adapters/forgeLLM.ts may import or call
+      invokeLLM() directly.
+    pattern-either:
+      - pattern: invokeLLM(...)
+      - pattern-regex: 'import\s+\{[^}]*\binvokeLLM\b[^}]*\}\s+from'
+    paths:
+      include:
+        - /src/server/**/*.ts
+      exclude:
+        - /src/server/_core/llm.ts
+        - /src/server/composition/adapters/forgeLLM.ts
+        - "**/*.test.ts"
+        - "**/*.spec.ts"

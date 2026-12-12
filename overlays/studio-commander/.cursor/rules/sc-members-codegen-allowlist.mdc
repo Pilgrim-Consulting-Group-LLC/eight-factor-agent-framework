@@ -1,0 +1,84 @@
+---
+description: Members feature — descriptor-registered extensions vs codegen-owned surface (sc-members-foundations-0)
+alwaysApply: false
+---
+
+# Members codegen allowlist (`features/members/`)
+
+Members uses **`emitWorkspace: false`** + **`emitDetailDynamicTabs: true`** (`member-v2.descriptor.json`). The generator owns the member list shell, profile/overview field-group tab (merged hooks), and **non-registered** dynamic tabs (notes, documents, guardians only). Hand CRUD tabs (tasks, appointments, rank-history, attendances, class attendance, contracts, private lessons), static routes (scorecard, events, communications, schedule), shell nav, redirects-only legacy tabs, hooks, and related stubs are **descriptor-registered extensions** — skipped on `npm run generate:screens` via:
+
+- **Source of truth:** `codegen.registeredExtensions[]` in `member-v2.descriptor.json` (preserve paths, tab binding, CRUD features)
+- **Fleet preserve merge:** `tools/generator/v2-workspace/preserve-emit-registry.ts` (loads member descriptor at runtime)
+- **Summary map:** `customMetadata.registeredFeatures` (tooling/docs)
+- **Supplemental notes only:** `customMetadata.handAuthoredExtensions` (legacy filter markup, shell-adapters DI)
+- Shared appointment stub/tokens: also on `appointment` fleet registry — see `sc-appointment-codegen-allowlist.mdc`
+
+## Descriptor-registered extensions (`codegen.registeredExtensions`)
+
+| Extension id | Tab path | Surface | Notes |
+|--------------|----------|---------|-------|
+| `member-tab-tasks` | `tasks` | `member-tasks-tab.*` | CRUD + `TASK_SERVICE_TOKEN`; table + detail modal status/priority sc-pill; `member-tasks-tab__detail-modal` spacing; status/type/assignee/due columns (2026-06-05) |
+| `member-tab-rank-history` | `rank-history` | `member-rank-history-tab.*` | CRUD + viewMember fallback; table + detail modal beltLevel/previousRank sc-pill; `member-rank-history-tab__detail-modal` spacing |
+| `member-tab-appointments` | `appointments` | `member-appointments-tab.*` | CRUD + `APPOINTMENT_SERVICE_TOKEN`; table + detail modal status/type/leadStatus sc-pill; `member-appointments-tab__detail-modal` spacing |
+| `member-tab-attendances` | `attendances` | `member-attendances-tab.*` | CRUD + `ATTENDANCE_SERVICE_TOKEN`; table + detail modal status sc-pill; `member-attendances-tab__detail-modal` spacing; date range filters mirror communications (DATE FROM/TO, Clear filters); training-class dropdown + studio/class columns (2026-06-05) |
+| `member-tab-attendance` | `attendance` | `member-attendance-tab.*` | CRUD + `TRAINING_CLASS_STUDENT_SERVICE_TOKEN`; table + detail modal checkInStatus/registered/late sc-pill; `member-attendance-tab__detail-modal` spacing; training-class dropdown + datetime picker (2026-06-05) |
+| `member-tab-private-lessons` | `private-lessons` | `member-private-lessons-tab.*` | CRUD + `PRIVATE_LESSON_SERVICE_TOKEN`; Schedule/Update via `sc-detail-edit-dialog` + tokenized labels (`_detail-edit-dialog.scss`); overview card layout; no `shellView` inline edit |
+| `member-tab-schedule` | `schedule` | `member-schedule-tab/**` | staticDetailRoutes + full CRUD |
+| `member-tab-scorecard` | `scorecard` | `components/member-scorecard/**` | Read + Update; staticDetailRoutes; `.member-scorecard` surface card padding `var(--sc-space-4)` / md+ `var(--sc-space-5)` |
+| `member-tab-communications` | `communications` | `components/member-communications/**` | CRUD; `staticDetailRoutes`; inline item detail read view (hero, channel badge, meta chips, email HTML/SMS bubble, sc-empty-state, stripRedundantEmailHeading); client-side table sort in component TS (preserved); (2026-06-05) `sc-action-button` row actions (View/Edit/Delete); edit mode (`editorTitle()` signal + `editingId`); body message field in editor form; `ConfirmationService` + `p-confirmDialog appendTo="body"` `styleClass="sc-confirm-dialog member-communications__confirm-dialog"` |
+| `member-legacy-billing` | `billing` | `member-billing-tab.*` | Orphaned; routes redirect → profile |
+| `member-legacy-training` | `training` | `member-training-tab.*` | Orphaned; routes redirect → profile |
+| `member-tab-events` | `events` | `member-events-tab.*` + `member-detail.resolve.ts` | SP-15; `staticDetailRoutes` + `memberEventsTabResolver`; `MEMBER_EVENT_SERVICE_TOKEN` |
+| `member-legacy-progressions` | `progressions` | `member-progressions-tab.*` | Orphaned; routes redirect → rank-history |
+| `member-list-hooks` | — | `member-list/_hooks/**` | Merged via `extensions.classHooks`; `submitCreate` forwards `program` from create modal |
+| `member-delete-confirm` | — | `components/member-delete-confirm/**` | Shared hard-delete PrimeNG confirm (`key="member-delete"`); members list row Delete via `member-list.class.ts` + account members tab via `account-members-tab.hooks.ts` |
+| `member-personal-edit-dialog` | — | `components/member-personal-edit-dialog/**` | Shared personal edit modal; account members tab row/modal Edit via `account-members-tab.extra.html` + hooks (`openListEdit` / `subEntityModalEdit` override); list still uses inline list-edit form in hooks |
+| `member-profile-hooks` | — | `members-detail/tabs/_hooks/**`, `members-detail/_hooks/**`, **`member-profile-tab.component.ts/html`**, `member-detail-refresh.util.ts` | Merged via `fieldGroupTabHooks`; **profile tab component preserved (2026-06-05)** — leadMethod pillConfig, modalFormHydrationKey, contact/lead sectionKeys |
+| `member-detail-shell-hooks` | — | `members-detail/_hooks/members-detail-shell.hooks.ts` | Shell hook merge zone |
+| `member-enrollment-wizard` | — | `components/member-enrollment-wizard/**` | Not yet routed |
+| `member-profile-form-stub` | — | `member-profile-personal-form.stub.ts` | D1 scaffold |
+| `member-bindings` / `member-mutations` | — | scaffold-once modules | |
+| `member-core-service-contract` | — | `member.tokens.ts`, `member.http.service.ts`, `member.stub.service.ts`, `member.mapper.ts`, `member.model.adjunct.ts` | Hand service contract (e.g. `heightInches`, accountId filter); `HouseholdMemberQuickWriteDto.program` + `membershipType`; create payload maps `program` (default adult) + `membershipType` in mapper/http/stub |
+| `member-crud-tab-http-services` | — | `attendance.http.service.ts`, `task.http.service.ts`, `appointment.http.service.ts`, `trainingClass.http.service.ts`, `attendance.model.ts`, `task.model.ts` | Hand HTTP + DTO models for member CRUD tabs; attendance API int enum→string (`normalizeAttendanceStatus`); task status/type/assignee/due; training class list for dropdowns (2026-06-05) |
+| `detail-shell` | — | `members-detail-shell.*` | Send Waiver (AMM-07); tab outlet `padding-inline: var(--sc-space-4)` via `.members-detail-shell__detail` ::ng-deep on `.sc-detail-shell__outlet` — tab roots use `padding-block` only; hero Account link (`type: 'link'` contact item → `/accounts/:accountId`) with persistent underline via `sc-contact-row` `.sc-hero-link` (SP-17) |
+| `member-routes` | — | `member.routes.ts` | staticDetailRoutes wiring |
+| `member-stubs-task-rank` | — | task/rankHistory stubs + tokens | |
+| `shell-di-appointment-token` | — | (di-note) | `shell-adapters.ts` |
+| `member-tab-contracts` | `contracts` | `member-contracts-tab.*` | CRUD + `MEMBERSHIP_CONTRACT_SERVICE_TOKEN`; simulated info banner in hand HTML/SCSS; create/edit contract dialog CTAs in `pTemplate="footer"` (`editorDialogFooterTemplate`) |
+| `shared-sc-contact-row-hero-link` | — | `shared/sc-contact-row/**` | (di-note) `ScContactItemConfig` `type: 'link'` + `.sc-hero-link` persistent underline for Member hero → Account navigation |
+| `shared-sub-entity-detail-modal-style-class` | — | `shared/sc-sub-entity-detail-modal/**` | (di-note) `dialogStyleClass` input for `{tab}__detail-modal` spacing on member CRUD row-detail modals |
+
+Stubs/tokens/models for CRUD tabs are listed on each extension's `preservePaths` in the descriptor.
+
+## Profile tab (partially preserved — 2026-06-05)
+
+`member-profile-hooks` preservePaths now include **`member-profile-tab.component.ts`** and **`.html`** in addition to `tabs/_hooks/**` and `member-detail-refresh.util.ts`. Hand fixes on the profile tab (Lead Method `pillConfig`, contact-preferences / lead-attribution sectionKeys, contact-preferences modal) live in those preserved files — `npm run generate:screens` skips emit for them.
+
+`notes`, `documents`, `guardians` remain codegen-owned (regenerated from descriptor).
+
+**Profile tab regen invariants (2026-06-03):** When profile tab returns to codegen-owned emit, baseline must include `modalFormHydrationKey` (generator `detail-field-group-tab-emit-phase1`). Post-save refresh lives in `member-profile-tab.hooks.ts` (`refetchMemberFromGetAll` → Member/Get by id + `member-detail-refresh.util.ts`). Lead Method display: `displayFormat: "pill"` + `pillConfig` on `leadMethod` in descriptor CRM section and matching `pillConfig` in `fieldGroupTabConfig`. Do not reintroduce list GetAll/MaxResultCount=500 for detail refetch.
+
+## Hook merge zones (also registered — merged on regen)
+
+- `frontend/src/app/features/members/member-list/_hooks/**` — id `member-list-hooks`
+- `frontend/src/app/features/members/members-detail/tabs/_hooks/**` — id `member-profile-hooks`
+
+Merged hook files MUST use relative imports as if merged into their **target generated component**, per `rewriteHookModuleSpecifier` in `tools/generator/merge-class-hooks.ts`.
+
+## Shell DI (documented in descriptor — generator does not emit)
+
+- `frontend/src/app/core/providers/shell-adapters.ts` — `codegen.registeredExtensions` id `shell-di-appointment-token`
+
+## Other sanctioned zones
+
+- `frontend/src/app/features/members/members-detail/members-detail-shell.aria.ts` — ARIA preset
+- `frontend/src/app/features/members/testing/**` — fixtures
+
+## Adding new tabs
+
+1. Add tab metadata to `detail.tabs` in `member-v2.descriptor.json`.
+2. Add a `codegen.registeredExtensions` entry with `mode: "registered-extension"`, `preservePaths`, and `features` (CRUD contract).
+3. Run `npm run generate:screens` from `frontend/` and confirm `[generator] Preserving` logs for new paths.
+4. When codegen can emit native CRUD, remove the extension entry and drop preserve paths.
+
+Maintainer sync: `node tools/generator/scripts/sync-registered-extensions.mjs`

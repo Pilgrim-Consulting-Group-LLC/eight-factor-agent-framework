@@ -1,0 +1,87 @@
+# Project lifecycle state machine
+# -------------------------------
+# Allowed `from -> to` moves for the top-level project.status field on the
+# project register. Mechanical-enforcement (deep-research-2, M2): consumed by
+# .cursor/scripts/validate-state-transitions.sh.
+#
+# Layer: Agnostic.
+
+scope: project
+schema_version: 1
+
+states:
+  - inception
+  - planning
+  - in_flight
+  - on_hold
+  - shipped
+  - cancelled
+
+terminal_states:
+  - shipped
+  - cancelled
+
+transitions:
+  - from: inception
+    to: planning
+    required_owner: PM
+    notes: "Inception artefacts (project-background, project-plan, security-plan, quality-plan, risk-management-plan) are draft or complete."
+
+  - from: planning
+    to: in_flight
+    required_owner: PM
+    required_fields: [register_version]
+    notes: "Readiness audit verdict is GO or GO WITH CONDITIONS; first sprint opened."
+
+  - from: in_flight
+    to: on_hold
+    required_owner: PM
+    notes: "PM pauses delivery; requires DEC-NNN reference and `note`."
+
+  - from: on_hold
+    to: in_flight
+    required_owner: PM
+    notes: "PM resumes delivery."
+
+  - from: in_flight
+    to: shipped
+    required_owner: PM
+    required_evidence: true
+    notes: "All sprints closed, all release-readiness ACs evidenced."
+
+  - from: inception
+    to: cancelled
+    required_owner: PM
+    notes: "Project killed before planning."
+
+  - from: planning
+    to: cancelled
+    required_owner: PM
+    notes: "Project killed during planning; requires DEC-NNN reference."
+
+  - from: in_flight
+    to: cancelled
+    required_owner: PM
+    notes: "Project killed mid-flight; requires DEC-NNN reference and rollback plan."
+
+  - from: on_hold
+    to: cancelled
+    required_owner: PM
+    notes: "On-hold project killed; requires DEC-NNN reference."
+
+forbidden_transitions:
+  - from: inception
+    to: in_flight
+    reason: "Skips planning + readiness audit."
+  - from: inception
+    to: shipped
+    reason: "Cannot ship without delivery."
+  - from: planning
+    to: shipped
+    reason: "Cannot ship without delivery."
+  - from: shipped
+    to: in_flight
+    reason: "Shipped projects are immutable; open a new project for follow-on work."
+  - from: cancelled
+    to: in_flight
+    reason: "Cancelled projects are immutable; open a new project."

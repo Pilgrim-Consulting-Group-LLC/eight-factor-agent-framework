@@ -1,0 +1,882 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://8figure.com/schemas/project-register.schema.json",
+  "title": "8figure project register (per-project)",
+  "description": "Single source of truth for one project's lifecycle state. Bumped in lockstep with the human-readable project-register.md mirror. Layer: Agnostic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project_slug",
+    "project_name",
+    "register_version",
+    "last_updated",
+    "status",
+    "next_action",
+    "artifacts",
+    "sprints",
+    "clarification_batches",
+    "decisions",
+    "amendments",
+    "external_consultations",
+    "evidence_artifacts",
+    "state_transitions"
+  ],
+  "properties": {
+    "project_slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$",
+      "description": "Folder name under docs/features/."
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Human-readable project title (no jargon)."
+    },
+    "register_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic counter. Bumped on every meaningful change."
+    },
+    "last_updated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp of the most recent edit."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["inception", "planning", "in_progress", "blocked", "paused", "complete", "cancelled"],
+      "description": "High-level lifecycle state."
+    },
+    "owner": {
+      "type": "string",
+      "description": "Who currently owns the project (PM by default)."
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["simple", "medium", "complex", "critical"],
+      "description": "Complexity tier per project-inception complexity table."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["standard", "lightweight"],
+      "default": "standard",
+      "description": "Process mode. 'lightweight' skips full-template artifacts (14-section WUs, 12-section sprint plans, multi-paragraph executive summaries) and uses the lightweight templates instead. ELIGIBILITY (all must hold while in lightweight mode): team size <= 4 engineers; no tenant-isolation, auth, session, payment, or PII surface in any current sprint's WUs; data classification <= 2 across all sprint WUs; sprint length <= 2 weeks; total committed effort per sprint <= 10 eng-days. Non-negotiables that ALWAYS apply regardless of mode: register-first session bootstrap; rolling-wave (next sprint only); WU sizing 0.5-2 man-days; 8FA-* IDs cited per WU; engineer completion-report stack-mandatory gates; sprint reflection before next sprint decomposition; QA/Security review for any SEC-touched code (which immediately upgrades the project to standard mode). The PM sets this in Phase 1 of project-inception (or via an amendment); the rolling-wave-decomposition skill reads it to choose the WU and sprint-plan templates."
+    },
+    "mode_decision": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Justification recorded when mode is set or changed. Required to be non-null when mode is 'lightweight'.",
+      "properties": {
+        "decided_at": { "type": "string", "format": "date-time" },
+        "decided_by": { "type": "string", "description": "PM, with optional Architect / Security concurrence." },
+        "rationale": { "type": "string", "minLength": 10, "description": "Short justification referencing the eligibility checklist." },
+        "review_at_sprint": { "type": ["string", "null"], "pattern": "^S-[0-9]{2,}$", "description": "Sprint at which lightweight eligibility will be re-checked." }
+      }
+    },
+    "next_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "owner", "instruction"],
+      "description": "Deterministic answer to 'what's next?'. Never invented — derived from the latest sprint, batch, or audit.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable identifier so updates are traceable (e.g. NA-007)."
+        },
+        "owner": {
+          "type": "string",
+          "enum": ["PM", "Architect", "Engineer", "QA", "Security", "Standards", "Stakeholder", "Customer"],
+          "description": "Persona responsible for the next action."
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 5,
+          "description": "Plain-language imperative — one sentence, no jargon."
+        },
+        "activation_phrase": {
+          "type": ["string", "null"],
+          "minLength": 3,
+          "description": "Verbatim phrase the user can paste into a fresh chat to activate the persona named in `owner` and start the next action. Must be one of the activation triggers listed in that persona's .cursor/rules/{persona}.mdc file (e.g. 'Load architect', 'Load qa', 'Load engineer and implement WU-03'). Null is allowed only when owner is 'Stakeholder' or 'Customer' (no persona to activate); the PM surfaces a 'awaiting {who}' note instead. Mandatory for owner in {PM, Architect, Engineer, QA, Security, Standards}."
+        },
+        "why_now": {
+          "type": "string",
+          "description": "One sentence: why this action is the next critical step."
+        },
+        "how_to_start": {
+          "type": "string",
+          "description": "Concrete first step (skill name, file path, or command)."
+        },
+        "blocking": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Open dependencies that would prevent this action; empty means unblocked."
+        },
+        "due": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "Optional target date."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "owner": { "enum": ["PM", "Architect", "Engineer", "QA", "Security", "Standards"] }
+            }
+          },
+          "then": {
+            "required": ["activation_phrase"],
+            "properties": {
+              "activation_phrase": { "type": "string", "minLength": 3 }
+            },
+            "description": "Persona-owned next actions MUST surface a verbatim activation phrase the user can paste to invoke that persona."
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package_index"],
+      "description": "Status of each foundational artifact. Mirrors `docs/features/{slug}/`.",
+      "properties": {
+        "package_index":         { "$ref": "#/$defs/artifact_status" },
+        "project_background":    { "$ref": "#/$defs/artifact_status_with_reviews" },
+        "project_plan":          { "$ref": "#/$defs/artifact_status_with_reviews" },
+        "implementation_plan":   { "$ref": "#/$defs/artifact_status_with_reviews" },
+        "security_plan":         { "$ref": "#/$defs/artifact_status_optional" },
+        "quality_plan":          { "$ref": "#/$defs/artifact_status" },
+        "risk_management_plan":  { "$ref": "#/$defs/artifact_status" },
+        "units_of_work_index":   { "$ref": "#/$defs/artifact_status_with_reviews" },
+        "architect_review":      { "$ref": "#/$defs/artifact_status" },
+        "qa_audit":              { "$ref": "#/$defs/artifact_status" },
+        "security_audit":        { "$ref": "#/$defs/artifact_status_optional" },
+        "readiness_audit":       { "$ref": "#/$defs/artifact_status_optional" }
+      }
+    },
+    "sprints": {
+      "type": "array",
+      "description": "Sprint roster. Only the next sprint is fully decomposed (rolling wave).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "goal"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^S-[0-9]{2}$",
+            "description": "S-NN sprint identifier."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["planned", "in_progress", "qa_review", "security_review", "complete", "blocked", "deferred"],
+            "description": "Current sprint state."
+          },
+          "goal": {
+            "type": "string",
+            "description": "One-sentence sprint goal in plain language."
+          },
+          "milestone": {
+            "type": "string",
+            "description": "Parent milestone ID from project-plan.md."
+          },
+          "starts": { "type": ["string", "null"], "format": "date" },
+          "ends":   { "type": ["string", "null"], "format": "date" },
+          "work_units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "title", "status", "acceptance_ids"],
+              "description": "Work-unit roster row. The mechanical-enforcement pass (deep-research-2, M1) requires every WU to carry stable acceptance IDs (AC-NN) and links into the top-level evidence_artifacts[] table when status is 'complete'. The if/then rule below enforces evidence completeness at terminal status.",
+              "properties": {
+                "id":     { "type": "string" },
+                "title":  { "type": "string" },
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "in_progress", "qa_review", "security_review", "complete", "blocked", "deferred", "cancelled"]
+                },
+                "owner":  { "type": "string" },
+                "depends_on": { "type": "array", "items": { "type": "string" } },
+                "acceptance_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "pattern": "^AC-[0-9]{2,}$" },
+                  "description": "Stable AC-NN identifiers from the WU file's §11 Exit criteria. Mirrors the WU front matter `acceptance_ids[]`."
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^EV-[0-9]{3,}$" },
+                  "description": "Pointers into the top-level evidence_artifacts[] table. Required to be non-empty when status == 'complete'."
+                },
+                "completion_report_id": {
+                  "type": ["string", "null"],
+                  "description": "Stable ID for the engineer's completion-report file (e.g. 'CR-{wu-id}-2026-04-22'). Required when status == 'complete'."
+                },
+                "completion_report_path": {
+                  "type": ["string", "null"],
+                  "description": "Repo-relative path to the completion report markdown."
+                },
+                "verifier_command": {
+                  "type": ["string", "null"],
+                  "description": "Mirror of the WU front matter `verifier_command` — the single canonical command for §V row V0."
+                },
+                "forbidden_dependencies": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Mechanical-enforcement (M5): natural-language dependency rules this WU MUST NOT violate (e.g. 'App\\Controllers\\* MUST NOT import App\\Models\\* directly')."
+                },
+                "architecture_exemplars": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Mechanical-enforcement (M5): repo paths that demonstrate the pattern this WU should follow."
+                },
+                "must_not_touch_paths": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Mechanical-enforcement (M5): consolidated mirror of WU §13.4 'Files NOT to touch'."
+                },
+                "fitness_tests_required": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Mechanical-enforcement (M5): Semgrep rule IDs (e.g. '8fa-be-tenant-no-bare-find') that MUST pass for this WU before status can advance to 'complete'."
+                },
+                "extension_surface": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "OCP signal — does this WU add a new extension point? Reviewers check that extension is preferred over modification."
+                },
+                "core_contract_touched": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "OCP signal — does this WU modify a stable public contract? When true, security review is required regardless of 8FA-SEC standards present."
+                }
+              },
+              "if": { "properties": { "status": { "const": "complete" } } },
+              "then": {
+                "required": ["evidence_ids", "completion_report_id"],
+                "properties": {
+                  "evidence_ids": { "minItems": 1 }
+                },
+                "description": "Mechanical-enforcement (M1): closing a WU requires linked evidence and a completion report. The cross-AC coverage check (every acceptance_id must be referenced by at least one evidence_artifacts[] row for this wu_id) is enforced by validate-project-register.sh --check-evidence."
+              }
+            }
+          },
+          "reflection_file": {
+            "type": ["string", "null"],
+            "description": "Path to reassess-after-sprint-NN.md once sprint closes."
+          }
+        }
+      }
+    },
+    "clarification_batches": {
+      "type": "array",
+      "description": "Open and recent clarification batches.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "linked_artifact"],
+        "properties": {
+          "id":              { "type": "string", "pattern": "^batch-[0-9]{2}-[a-z0-9-]+$" },
+          "status":          { "type": "string", "enum": ["open", "awaiting_answers", "resolved", "defaults_applied"] },
+          "linked_artifact": { "type": "string" },
+          "must_answer_open":{ "type": "integer", "minimum": 0 },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "must_answer"],
+              "properties": {
+                "id":                  { "type": "string", "pattern": "^Q[0-9]+$" },
+                "must_answer":         { "type": "boolean" },
+                "default_assumption":  { "type": ["string", "null"] },
+                "answered":            { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "description": "Institutional memory: every decision (including defaults applied for unanswered questions).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "date", "summary", "recorded_by"],
+        "properties": {
+          "id":                 { "type": "string", "pattern": "^DEC-[0-9]{3,}$" },
+          "date":               { "type": "string", "format": "date" },
+          "summary":            { "type": "string" },
+          "rationale":          { "type": "string" },
+          "affected_artifacts": { "type": "array", "items": { "type": "string" } },
+          "recorded_by":        { "type": "string" },
+          "source_batch":       { "type": ["string", "null"] },
+          "source_consultation": { "type": ["string", "null"], "pattern": "^EC-[0-9]{3,}$", "description": "If this decision was driven by an external LLM consultation, the EC-NNN id." }
+        }
+      }
+    },
+    "external_consultations": {
+      "type": "array",
+      "description": "Audit trail of every external LLM (e.g. Claude via Anthropic API) consultation conducted by the PM during this project. Owned by the external-llm-consultation skill; appended to by the project-register skill.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "timestamp",
+          "trigger",
+          "model",
+          "bundle_path",
+          "response_path",
+          "question_summary",
+          "outcome"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^EC-[0-9]{3,}$",
+            "description": "Stable consultation id (e.g. EC-001). Referenced by decisions[].source_consultation and by amendments[]."
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO-8601 UTC timestamp of the API call."
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "user_requested",
+              "pm_proactive",
+              "plan_critique",
+              "stalled_wu",
+              "sprint_reflection",
+              "architect_tiebreaker",
+              "security_review"
+            ],
+            "description": "Why this consultation happened."
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "claude-sonnet-4-6",
+              "claude-opus-4-7",
+              "claude-haiku-4-5"
+            ],
+            "description": "Anthropic model id used."
+          },
+          "model_rationale": {
+            "type": "string",
+            "description": "One-line justification, especially required when not the default Sonnet."
+          },
+          "bundle_path": {
+            "type": "string",
+            "description": "Filesystem path to the portable context bundle (typically under ~/Documents/portable-contexts/)."
+          },
+          "response_path": {
+            "type": "string",
+            "description": "Filesystem path to the saved Anthropic response markdown (typically under ~/Documents/anthropic-responses/)."
+          },
+          "raw_json_path": {
+            "type": ["string", "null"],
+            "description": "Filesystem path to the raw API JSON response for audit (sibling to response_path)."
+          },
+          "question_summary": {
+            "type": "string",
+            "minLength": 5,
+            "description": "One-line summary of the question Claude was asked."
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "verified_findings",
+              "rejected_findings",
+              "no_concerns",
+              "needs_more_context",
+              "partial"
+            ],
+            "description": "PM's verdict after reading and verifying the response."
+          },
+          "linked_artifacts": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "WU ids, decisions[] ids, amendments[] ids, or file paths produced or affected by this consultation."
+          },
+          "files_in_bundle": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Count of files in the portable context bundle."
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "input":  { "type": "integer", "minimum": 0 },
+              "output": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "sensitive_data_review": {
+            "type": "string",
+            "description": "Plain-language note: 'passed: no PII / secrets / credentials in bundle' OR 'user-approved transmission of: {what}'. Required by 8FA-SEC-04 / 8FA-SEC-08 hygiene."
+          }
+        }
+      }
+    },
+    "amendments": {
+      "type": "array",
+      "description": "Material changes to foundational artifacts after a sprint reflection.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "date", "artifact", "summary"],
+        "properties": {
+          "id":       { "type": "string", "pattern": "^AMD-[0-9]{3,}$" },
+          "date":     { "type": "string", "format": "date" },
+          "artifact": { "type": "string" },
+          "summary":  { "type": "string" },
+          "source_reflection":      { "type": ["string", "null"] },
+          "source_architect_review": { "type": ["string", "null"], "description": "Repo-relative path to the architect-review file that drove this amendment (sprint-close-architect-review skill)." },
+          "source_consultation":    { "type": ["string", "null"], "pattern": "^EC-[0-9]{3,}$", "description": "If this amendment was driven by an external LLM consultation, the EC-NNN id." }
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Project type classification produced during Phase 1.8 of project-inception. Machine-readable label that downstream personas branch on to skip or run optional phases (e.g. Phase 4.4 pattern analysis).",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["greenfield", "feature_enhancement", "refactor", "bug_fix", "migration", "spike", "platform_uplift", "integration"],
+          "description": "Primary project type. Drives which phases run (bug_fix and spike skip Phase 4.4; greenfield/migration/integration run full pattern analysis)."
+        },
+        "secondary_types": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Additional types when the project is mixed (e.g. primarily feature_enhancement with a refactor sub-scope)."
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "PM's confidence in the classification. Low confidence triggers a clarification batch before proceeding."
+        },
+        "evidence_paths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Repo-relative paths to artifacts that support the classification (e.g. project-classification.md, project-background.md sections)."
+        },
+        "decided_at": { "type": ["string", "null"], "format": "date-time" },
+        "decided_by": { "type": ["string", "null"], "description": "Persona that authored the classification (typically PM)." },
+        "phase_implications": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Derived from the classification taxonomy. Controls which optional phases run.",
+          "properties": {
+            "pattern_analysis_required": { "type": "boolean", "description": "Phase 4.4 runs when true." },
+            "pattern_analysis_scope": { "type": ["string", "null"], "description": "Specific area for pattern analysis when not the full project (e.g. a subset of modules)." }
+          }
+        },
+        "self_review": { "$ref": "#/$defs/artifact_self_review" },
+        "user_review": { "$ref": "#/$defs/artifact_user_review" }
+      }
+    },
+    "architectural_patterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Architectural pattern selection produced during Phase 4.4 of project-inception by the Architect subagent. Hard input to Phase 4.5 (implementation plan): the implementation plan MUST realize and cite every selected pattern.",
+      "properties": {
+        "classification_path": {
+          "type": ["string", "null"],
+          "description": "Repo-relative path to project-classification.md (the input to Phase 4.4)."
+        },
+        "review_path": {
+          "type": ["string", "null"],
+          "description": "Repo-relative path to architectural-patterns.md."
+        },
+        "incumbent": {
+          "type": "array",
+          "description": "Patterns already in the affected area of the codebase, as determined by the codebase scan.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name"],
+            "properties": {
+              "id":       { "type": "string", "description": "8FA-ARCH-NN or PATTERN-* ID." },
+              "name":     { "type": "string" },
+              "evidence": { "type": ["string", "null"], "description": "Repo path(s) that demonstrate the pattern." },
+              "fit":      { "type": "string", "enum": ["high", "medium", "low"], "description": "Quality of fit (Architect judgment)." }
+            }
+          }
+        },
+        "selected": {
+          "type": "array",
+          "description": "Patterns selected for this project (minimum sufficient set). Each non-default selection MUST have an ADR.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "rationale"],
+            "properties": {
+              "id":        { "type": "string" },
+              "name":      { "type": "string" },
+              "rationale": { "type": "string", "minLength": 5 },
+              "adr_path":  { "type": ["string", "null"], "description": "Repo-relative path to the ADR; required for non-default (non-incumbent) pattern selections." }
+            }
+          }
+        },
+        "rejected_with_rationale": {
+          "type": "array",
+          "description": "Patterns considered and explicitly rejected. Empty §5 in architectural-patterns.md is a hard-fail (implies no analysis happened).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "rationale"],
+            "properties": {
+              "id":        { "type": "string" },
+              "name":      { "type": ["string", "null"] },
+              "rationale": { "type": "string", "minLength": 5 }
+            }
+          }
+        },
+        "standards_gaps_emitted": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "SGQ-NN IDs of standards-gap-queue rows created during Phase 4.4 for patterns that need new 8FA-* shards."
+        },
+        "self_review": { "$ref": "#/$defs/artifact_self_review" },
+        "user_review": { "$ref": "#/$defs/artifact_user_review" }
+      }
+    },
+    "sprint_architect_reviews": {
+      "type": "object",
+      "description": "Per-sprint architectural drift and gap reviews produced by the sprint-close-architect-review skill. Keys are two-digit sprint numbers (e.g. '01', '02'). The rolling-wave-decomposition skill reads this object at Step 2 to pull risk_mitigation_wus_proposed[] into the candidate unit roster.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["review_path", "synthesis_path", "user_review"],
+        "properties": {
+          "review_path": {
+            "type": "string",
+            "description": "Repo-relative path to architect-review-after-sprint-{NN}.md."
+          },
+          "synthesis_path": {
+            "type": "string",
+            "description": "Repo-relative path to architect-review-after-sprint-{NN}-synthesis.md (PM Applied/Modified/Rejected table)."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["complete", "skipped"],
+            "description": "'skipped' is set when both Architect subagent attempts fail; the review file is filed empty with a note."
+          },
+          "user_review": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["approved", "approved_with_comments", "revisions_requested", "pending"]
+              },
+              "decided_at": { "type": ["string", "null"], "format": "date-time" },
+              "comments":   { "type": ["string", "null"] }
+            }
+          },
+          "drift_findings_count":       { "type": "integer", "minimum": 0 },
+          "gap_findings_count":          { "type": "integer", "minimum": 0 },
+          "risk_register_changes_count": { "type": "integer", "minimum": 0 },
+          "risk_mitigation_wus_proposed": {
+            "type": "array",
+            "description": "Proposed WU stubs for risk mitigation in the next sprint. Read by rolling-wave-decomposition Step 2 as a candidate-unit source.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["wu_id", "title", "risk_id", "estimated_days", "target_sprint"],
+              "properties": {
+                "wu_id":          { "type": "string" },
+                "title":          { "type": "string" },
+                "risk_id":        { "type": "string", "pattern": "^R-[0-9]{2,}$" },
+                "estimated_days": { "type": "number", "enum": [0.5, 1, 1.5, 2] },
+                "target_sprint":  { "type": "string", "pattern": "^S-[0-9]{2,}$" }
+              }
+            }
+          },
+          "standards_gap_queue_rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["row_id", "summary"],
+              "properties": {
+                "row_id":  { "type": "string", "pattern": "^SGQ-[0-9]{2,}$" },
+                "summary": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "glossary": {
+      "type": "array",
+      "description": "Optional plain-language definitions for non-technical stakeholders.",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["term", "definition"],
+        "properties": {
+          "term":       { "type": "string" },
+          "definition": { "type": "string" }
+        }
+      }
+    },
+    "evidence_artifacts": {
+      "type": "array",
+      "description": "Mechanical-enforcement (deep-research-2, M1): one row per AC verification. Required to be non-empty when any sprints[].work_units[] item has status == 'complete'. Cross-coverage (every wu.acceptance_ids[] member referenced by ≥1 row) is enforced by validate-project-register.sh --check-evidence.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "wu_id",
+          "acceptance_id",
+          "verification_method",
+          "artifact_path",
+          "expected_condition",
+          "actual_result",
+          "verdict",
+          "recorded_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^EV-[0-9]{3,}$",
+            "description": "Stable evidence id, monotonic across the register lifetime."
+          },
+          "wu_id": {
+            "type": "string",
+            "description": "Owning work unit (must match a sprints[].work_units[].id)."
+          },
+          "acceptance_id": {
+            "type": "string",
+            "pattern": "^AC-[0-9]{2,}$",
+            "description": "Single AC-NN this row evidences. One AC may have multiple evidence rows; one evidence row addresses exactly one AC."
+          },
+          "verification_method": {
+            "type": "string",
+            "enum": [
+              "automated_test",
+              "lint",
+              "static_analysis",
+              "semgrep",
+              "manual_qa",
+              "code_review",
+              "metric_threshold",
+              "log_inspection",
+              "spec_inspection",
+              "other"
+            ],
+            "description": "How the AC was verified. 'other' must include a `notes` value explaining the method."
+          },
+          "artifact_path": {
+            "type": "string",
+            "description": "Repo-relative path or URL to the evidence artifact (test file, log capture, screenshot, dashboard, completion-report.md anchor)."
+          },
+          "command": {
+            "type": ["string", "null"],
+            "description": "Exact command the reviewer/CI ran to reproduce. Null when the evidence is non-executable (e.g. design doc inspection)."
+          },
+          "expected_condition": {
+            "type": "string",
+            "description": "Plain-language pass criterion. Mirrors the §V matrix 'Expected condition' column."
+          },
+          "actual_result": {
+            "type": "string",
+            "description": "Plain-language observation. Mirrors the §V matrix 'Actual result' column."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": ["pass", "partial", "fail", "n/a"],
+            "description": "Reviewer judgment. WU may close only when every AC has at least one 'pass' verdict (any 'fail' or absent AC keeps WU in qa_review)."
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the evidence was recorded by the engineer or QA."
+          },
+          "commit_hash": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{7,40}$",
+            "description": "Git commit at which the evidence was generated."
+          },
+          "evidence_url": {
+            "type": ["string", "null"],
+            "description": "External URL (CI run, dashboard, ticket attachment). Optional."
+          },
+          "notes": {
+            "type": ["string", "null"],
+            "description": "Free-form context (only required when verification_method == 'other')."
+          }
+        }
+      }
+    },
+    "state_transitions": {
+      "type": "array",
+      "description": "Mechanical-enforcement (deep-research-2, M2): immutable append-only audit trail of every WU/sprint/project state change. Written by the persona that triggers the change; validated by .cursor/scripts/validate-state-transitions.sh against .cursor/state-machine/*.yml.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "scope", "subject_id", "from_state", "to_state", "at", "actor"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ST-[0-9]{3,}$",
+            "description": "Stable transition id, monotonic across the register lifetime."
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["work_unit", "sprint", "project"],
+            "description": "Which lifecycle this transition belongs to. Each scope has its own state-machine YAML."
+          },
+          "subject_id": {
+            "type": "string",
+            "description": "Id of the WU / sprint / project being transitioned."
+          },
+          "from_state": {
+            "type": "string",
+            "description": "Previous state. Must match the state-machine YAML's `states[]` for this scope. Use 'none' for the initial creation transition."
+          },
+          "to_state": {
+            "type": "string",
+            "description": "New state. Combined with from_state must appear in the state-machine YAML's `transitions[]`."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string",
+            "description": "Persona role that performed the transition (e.g. 'PM', 'Engineer', 'QA', 'Security')."
+          },
+          "evidence_id": {
+            "type": ["string", "null"],
+            "pattern": "^EV-[0-9]{3,}$",
+            "description": "Pointer into evidence_artifacts[] when the transition required evidence (e.g. qa_review -> complete)."
+          },
+          "decision_id": {
+            "type": ["string", "null"],
+            "pattern": "^DEC-[0-9]{3,}$",
+            "description": "Pointer into decisions[] when the transition was driven by a decision (e.g. in_progress -> blocked due to a scope decision)."
+          },
+          "note": {
+            "type": ["string", "null"],
+            "description": "Free-form context, especially required for 'blocked' / 'cancelled' / 'deferred' targets."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "artifact_self_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Same-persona feedback loop sub-object (reusable for classification and architectural_patterns).",
+      "properties": {
+        "status":                  { "type": "string", "enum": ["pending", "in_progress", "synthesized", "skipped"] },
+        "iteration":               { "type": "integer", "minimum": 0, "maximum": 1 },
+        "subagent_feedback_paths": { "type": "array", "items": { "type": "string" } },
+        "synthesis_path":          { "type": ["string", "null"] }
+      }
+    },
+    "artifact_user_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "End-user gate sub-object (reusable for classification and architectural_patterns).",
+      "properties": {
+        "status":      { "type": "string", "enum": ["pending", "approved", "approved_with_comments", "revisions_requested", "skipped"] },
+        "decided_at":  { "type": ["string", "null"], "format": "date-time" },
+        "comments":    { "type": ["string", "null"] }
+      }
+    },
+    "artifact_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["missing", "draft", "complete", "amended"]
+        },
+        "path":         { "type": ["string", "null"] },
+        "last_updated": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "artifact_status_optional": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["included"],
+      "properties": {
+        "included":     { "type": "boolean" },
+        "status":       { "type": "string", "enum": ["missing", "draft", "complete", "amended", "not_required"] },
+        "path":         { "type": ["string", "null"] },
+        "last_updated": { "type": ["string", "null"], "format": "date-time" },
+        "rationale":    { "type": ["string", "null"], "description": "Why included or not." }
+      }
+    },
+    "artifact_status_with_reviews": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "description": "Extended artifact status used by artifacts that go through the project-inception self-review and user-gate sub-phases (project_background, project_plan, implementation_plan, units_of_work_index). Adds `self_review` and `user_review` sub-objects so the JSON+MD lifecycle can record subagent feedback paths, synthesis paths, and explicit user approval state without losing the standard `status` / `path` / `last_updated` shape.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["missing", "draft", "complete", "amended"]
+        },
+        "path":         { "type": ["string", "null"] },
+        "last_updated": { "type": ["string", "null"], "format": "date-time" },
+        "self_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Same-persona feedback loop run by Task subagents (Phase 1.5 / 3.5 / 4.6 in project-inception). Iteration is capped at 1 unless the user explicitly approves another round.",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["pending", "in_progress", "synthesized", "skipped"],
+              "description": "`skipped` is allowed for `simple` / `medium` tier projects per the complexity table."
+            },
+            "iteration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Iteration ceiling per the project-inception SKILL.md. Bumping past 1 requires an explicit user AskQuestion approval."
+            },
+            "subagent_feedback_paths": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Repo-relative paths to each subagent's feedback markdown."
+            },
+            "synthesis_path": {
+              "type": ["string", "null"],
+              "description": "Repo-relative path to the Applied / Modified / Rejected synthesis document."
+            }
+          }
+        },
+        "user_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Explicit end-user gate via AskQuestion (Phase 1.7 / 3.7 / 4.7 / 8.5).",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["pending", "approved", "approved_with_comments", "revisions_requested", "skipped"]
+            },
+            "decided_at": { "type": ["string", "null"], "format": "date-time" },
+            "comments":   { "type": ["string", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

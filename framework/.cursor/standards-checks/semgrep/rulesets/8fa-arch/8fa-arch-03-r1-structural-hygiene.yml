@@ -1,0 +1,45 @@
+# 8FA-ARCH-03 R1: structural hygiene for refactor-owned code
+# ----------------------------------------------------------
+# These rules apply ONLY to new code created by the Foundation refactor
+# project and subsequent slice migrations. They do NOT apply to the
+# pre-refactor server files (src/server/*.ts, src/server/routers/**, etc.)
+# which are grandfathered until their own migration WU runs.
+#
+# RULE R1: no console.* in new module code (WARNING — also covered by
+#   the ERROR-level 8fa-obs-01-r1 rule above; this is belt-and-suspenders
+#   coverage for _modules/ specifically).
+#
+# RULE R2: no direct process.env access in new module/composition code.
+#   New modules must read environment config via the typed ENV loader
+#   at src/server/_core/env.ts, not raw process.env. This ensures all
+#   env access is validated at startup and prevents typo-silent failures.
+#   Pre-refactor files are excluded until they are migrated.
+#
+# Pass / fail fixtures: ./fixtures/8fa-arch-03-r1-loc-ceiling/
+#
+# Linked 8FA-* IDs: 8FA-ARCH-03 (structural hygiene), 8FA-SEC-08 (secrets).
+# Owner: Senior Standards Process Engineer.
+
+rules:
+  - id: 8fa-arch-03-r2-no-process-env-in-new-modules
+    severity: ERROR
+    languages: [typescript]
+    message: >-
+      8FA-SEC-08 / 8FA-ARCH-03: direct process.env access in new module code.
+      New modules and composition root code must read env config through the
+      typed ENV loader (src/server/_core/env.ts), not raw process.env.
+      This ensures startup validation and prevents silent misconfiguration.
+    metadata:
+      shard: 8FA-ARCH-03
+      rule_number: R2
+      author: standards-process-engineer
+    paths:
+      include:
+        - "/src/server/_modules/**/*.ts"
+        - "/src/server/composition/**/*.ts"
+      exclude:
+        - "/src/server/**/*.test.ts"
+        - "/src/server/**/*.spec.ts"
+        - "/src/server/**/__tests__/**"
+        - "**/node_modules/**"
+    pattern-regex: "process\\.env\\.[A-Z_]+"

@@ -1,0 +1,18 @@
+# 8FA-UX Semgrep rule stubs — not yet wired
+#
+# Authoring substrates (intent, config, test cases) live at:
+#   .cursor/standards-checks/rules/8fa-ux/
+#
+# Rules to author (in priority order):
+#   8fa-ux-02  — no string-literal permission predicate (Semgrep)
+#   8fa-ux-04  — no hex/rgb/hsl colors in SCSS  (Semgrep + Stylelint)
+#   8fa-ux-14  — no template status ternaries   (Semgrep)
+#
+# Remaining rules (UX-01, UX-03, UX-06, UX-13, UX-18, UX-20, UX-21, UX-24)
+# are ESLint or Stylelint — see stubs for wiring instructions.
+#
+# DO NOT turn on enforcement until:
+#   1. All existing violations are inventoried.
+#   2. A migration WU has been opened per stub.
+#   3. DevOps CI-wiring WU is complete.
+rules: []

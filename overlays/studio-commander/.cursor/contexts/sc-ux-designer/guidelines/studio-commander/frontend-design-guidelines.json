@@ -1,0 +1,261 @@
+{
+  "$schema": "../_schema/frontend-design-guidelines.schema.json",
+
+  "meta": {
+    "platform": "studio-commander",
+    "displayName": "Studio Commander",
+    "version": "1.1.0",
+    "owner": "sc-ux-designer",
+    "stack": "angular",
+    "lastReviewed": "2026-06-02",
+    "accessibilityFloor": {
+      "wcag": "AA",
+      "companionStandard": "8FA-UX-19"
+    },
+    "companionStandards": [
+      "NG-01", "NG-02", "NG-03", "NG-04", "NG-05", "NG-06", "NG-07", "NG-08",
+      "NG-13", "8FA-UX-01", "8FA-UX-03", "8FA-UX-04", "8FA-UX-05", "8FA-UX-06",
+      "8FA-UX-07", "8FA-UX-09", "8FA-UX-11", "8FA-UX-13", "8FA-UX-14",
+      "8FA-UX-15", "8FA-UX-16", "8FA-UX-19", "8FA-UX-20",
+      "SC-NN-01", "SC-NN-02", "SC-NN-03"
+    ],
+    "changelog": [
+      {
+        "version": "1.0.0",
+        "date": "2026-04-29",
+        "author": "sc-ux-designer",
+        "summary": "Initial authoring — establishes Studio Commander screen patterns, token system, PrimeNG component matrix, and status badge patterns from Members and Accounts features.",
+        "breaking": false,
+        "migrationNotes": null
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-06-02",
+        "author": "sc-ux-designer",
+        "summary": "Phase 8.5 UX review for invoices-billing. Added: InvoiceStatus badge colour map, document-detail shell pattern (D-01), line-items FormArray CSS grid pattern (D-02), invoice token aliases. Registered billing-specific layout patterns.",
+        "breaking": false,
+        "migrationNotes": "Token additions required in _tokens.scss: --sc-invoice-{draft|sent|paid|void}-{bg|fg}. All alias existing --sc-pill-* tokens — no new hex values."
+      }
+    ]
+  },
+
+  "breakpoints": {
+    "_intent": "Named viewport tiers used by every grid, panel, and template rule. Studio Commander is a desktop-first ops app; mobile is a secondary concern.",
+    "tiers": {
+      "sm": { "min": 0,    "max": 767,  "primaryUseCase": "phones and small tablets" },
+      "md": { "min": 768,  "max": 1023, "primaryUseCase": "tablets and narrow laptops" },
+      "lg": { "min": 1024, "max": 1439, "primaryUseCase": "standard desktop" },
+      "xl": { "min": 1440, "max": null, "primaryUseCase": "wide desktop — Figma reference at 1728px" }
+    },
+    "designReferenceWidth": 1728,
+    "mobileFirst": false
+  },
+
+  "tokenSystem": {
+    "_intent": "All values in component SCSS must reference --sc-* CSS custom properties defined in frontend/src/styles/_tokens.scss. No hardcoded hex, px, or unitless color values in component files.",
+    "sourceFile": "frontend/src/styles/_tokens.scss",
+    "forbiddenInComponents": ["raw hex colors", "raw px spacing values not via token", "raw rgba without token alias"],
+    "overridePolicy": "See primeng-standards.md §5 — CSS custom property overrides on :root or :host only. No ::ng-deep except documented billing void badge exception."
+  },
+
+  "statusBadges": {
+    "_intent": "Canonical status badge colour map for all domain entities. Uses PrimeNG <p-tag> severity system mapped to --sc-pill-* tokens.",
+    "component": "p-tag",
+    "severityToToken": {
+      "success": { "bg": "--sc-pill-success-bg", "fg": "--sc-pill-success-fg" },
+      "info":    { "bg": "--sc-pill-info-bg",    "fg": "--sc-pill-info-fg" },
+      "warn":    { "bg": "--sc-pill-warning-bg", "fg": "--sc-pill-warning-fg" },
+      "danger":  { "bg": "--sc-pill-danger-bg",  "fg": "--sc-pill-danger-fg" },
+      "secondary":{ "bg": "--sc-pill-neutral-bg", "fg": "--sc-pill-neutral-fg" }
+    },
+    "entityMaps": {
+      "MemberStatus": {
+        "_source": "features/members — existing pattern",
+        "active":   "success",
+        "at_risk":  "warn",
+        "win_back": "danger",
+        "paused":   "warn",
+        "churned":  "danger",
+        "inactive": "secondary",
+        "trial":    "info"
+      },
+      "InvoiceStatus": {
+        "_source": "invoices-billing Phase 8.5 — UX-PHASE-8-5-REVIEW.md §2.1",
+        "_added": "2026-06-02",
+        "Draft": {
+          "severity": "secondary",
+          "styleClass": null,
+          "tokenBg": "--sc-invoice-draft-bg",
+          "tokenFg": "--sc-invoice-draft-fg",
+          "intent": "Gray neutral — invoice not yet sent"
+        },
+        "Sent": {
+          "severity": "info",
+          "styleClass": null,
+          "tokenBg": "--sc-invoice-sent-bg",
+          "tokenFg": "--sc-invoice-sent-fg",
+          "intent": "Blue — invoice in transit, awaiting payment"
+        },
+        "Paid": {
+          "severity": "success",
+          "styleClass": null,
+          "tokenBg": "--sc-invoice-paid-bg",
+          "tokenFg": "--sc-invoice-paid-fg",
+          "intent": "Green — invoice resolved, payment received"
+        },
+        "Void": {
+          "severity": "secondary",
+          "styleClass": "sc-tag--void",
+          "tokenBg": "--sc-invoice-void-bg",
+          "tokenFg": "--sc-invoice-void-fg",
+          "intent": "Muted red — invoice cancelled/invalidated; distinct from Draft despite same severity",
+          "_voidNote": "sc-tag--void SCSS override: background: var(--sc-invoice-void-bg); color: var(--sc-invoice-void-fg). Prefer [pt] passthrough over ::ng-deep if PrimeNG 17.x exposes p-tag root slot."
+        },
+        "statusSeverityFunction": "statusSeverity(status: InvoiceStatus): 'success' | 'info' | 'secondary' — exhaustive switch required (team-delivery-typescript-exhaustive-switch.mdc)",
+        "statusStyleClassFunction": "statusStyleClass(status: InvoiceStatus): string — returns 'sc-tag--void' for Void, '' otherwise"
+      }
+    }
+  },
+
+  "pagePatterns": {
+    "_intent": "Named screen patterns — each establishes a layout contract that child WUs must follow. New patterns are added here by the UX Designer during Phase 8.5 reviews.",
+    "patterns": {
+      "list-page": {
+        "_description": "Standard filterable list screen. Used by Members, Accounts, Invoices.",
+        "structure": ["ScPageHeaderComponent (title + subtitle + primary action)", "filter-bar (flex, gap --sc-space-3)", "AppTableComponent / p-table", "p-paginator (paired with table)"],
+        "padding": "var(--sc-space-5) inline",
+        "background": "var(--sc-page-bg)",
+        "splitPane": "optional — only when detail fits in a side panel (Members). Invoice list does NOT use split-pane (deviation justified in UX-PHASE-8-5-REVIEW.md §3.1).",
+        "tableMinWidth": "var(--sc-billing-table-min-width) for billing tables; use similar tokens for other list types",
+        "examples": ["features/members/member-list/", "features/billing/invoice-list/"]
+      },
+      "entity-detail": {
+        "_description": "Person/entity-oriented detail shell with identity hero (avatar, stats, badges). Used by Members, Accounts.",
+        "component": "ScDetailShellComponent",
+        "structure": ["identity hero (avatar, name, status, stats)", "tab nav (routerLink tabs per SC-NN-01)", "router-outlet"],
+        "tabs": "routerLink[] per ScDetailTabItem — tabs are child routes, NOT signal state (SC-NN-01)",
+        "examples": ["features/members/members-detail/", "features/accounts/account-detail/"]
+      },
+      "document-detail": {
+        "_description": "Document-oriented detail shell without identity hero. Introduced in Phase 8.5 for Invoice detail (invoices-billing). Use when the entity is a document (invoice, contract, report) rather than a person or organization.",
+        "_added": "2026-06-02",
+        "_source": "UX-PHASE-8-5-REVIEW.md §4 — deviation D-01",
+        "component": "InvoiceDetailShellComponent (custom — evaluate ScDetailShellComponent document-mode compatibility first)",
+        "structure": [
+          "back-link (top-left, p-button [text]='true')",
+          "document-header-card (white card, grid 1fr auto, border --sc-border-card, radius --sc-radius-card, padding --sc-space-5)",
+          "action-button-bar (flex, gap --sc-space-3, justify-end)",
+          "tab-nav (routerLink tabs per SC-NN-01)",
+          "router-outlet"
+        ],
+        "tabs": "routerLink child routes — default redirect to first tab (/line-items)",
+        "actionBar": "permission × status matrix — Send | Record Payment | Edit | Void (rightmost, danger+outlined)",
+        "examples": ["features/billing/invoice-detail/"]
+      },
+      "form-page": {
+        "_description": "Full-page create/edit form with p-fieldset sections. Used by Invoice create/edit form.",
+        "_added": "2026-06-02",
+        "_source": "UX-PHASE-8-5-REVIEW.md §5",
+        "structure": [
+          "page-header (title, back link)",
+          "p-fieldset (one per logical section)",
+          "form-actions bar (flex, gap --sc-space-3, justify-end)"
+        ],
+        "fieldLayout": "sc-form-row mixin (8FA-UX-07) — full / halves / thirds variants",
+        "formArray": "CSS grid table layout for repeating row inputs (NOT p-table — see line-items pattern below)",
+        "actions": "[Cancel (text)] [Save as Draft (secondary)] [Save & Send (primary, create-only with Send permission)]",
+        "examples": ["features/billing/invoice-form/"]
+      }
+    }
+  },
+
+  "componentPatterns": {
+    "_intent": "Named component patterns that appear in multiple screens. Register here to enforce consistency.",
+    "patterns": {
+      "invoice-line-items-form-array": {
+        "_description": "CSS grid table layout for a FormArray of line item input rows. NOT a p-table — p-table is read-only; this is form input. Introduced in Phase 8.5.",
+        "_added": "2026-06-02",
+        "_source": "UX-PHASE-8-5-REVIEW.md §5.2 — deviation D-02",
+        "gridColumns": "1fr 5rem 9rem 9rem 2.5rem",
+        "gridGap": "var(--sc-space-2) var(--sc-space-3)",
+        "columns": ["Description (p-inputtext)", "Qty (p-inputNumber)", "Unit Price (p-inputNumber mode=currency)", "Total (read-only span)", "Remove (p-button text danger icon-only)"],
+        "footer": "Add line item button (p-button text) + Invoice Total display (right-aligned, tabular-nums)",
+        "responsive": "Collapse to stacked card-per-row on sm- via sc-breakpoint(sm-down) mixin",
+        "ariaPattern": "role='table' on container; role='row' on header + each item row; aria-label on Remove buttons"
+      },
+      "invoice-line-items-read-only-table": {
+        "_description": "Read-only p-table for line items display in the invoice detail Line Items tab.",
+        "_source": "UX-PHASE-8-5-REVIEW.md §4.3",
+        "component": "p-table",
+        "columns": [
+          { "header": "Description", "field": "description", "width": "auto" },
+          { "header": "Qty",         "field": "quantity",    "width": "5rem",  "align": "right" },
+          { "header": "Unit Price",  "field": "unitPrice",   "width": "8rem",  "align": "right", "pipe": "currency:USD" },
+          { "header": "Total",       "field": "lineTotal",   "width": "8rem",  "align": "right", "pipe": "currency:USD" }
+        ],
+        "footer": "Invoice Total spanning first 3 columns; total value in last column"
+      },
+      "payment-history-table": {
+        "_description": "Read-only p-table for payment history in the invoice detail Payment History tab.",
+        "_source": "UX-PHASE-8-5-REVIEW.md §4.3",
+        "component": "p-table",
+        "columns": [
+          { "header": "Date",   "field": "paymentDate",   "width": "10rem", "pipe": "date:mediumDate" },
+          { "header": "Method", "field": "paymentMethod", "width": "8rem",  "pipe": "titlecase" },
+          { "header": "Amount", "field": "amount",        "width": "8rem",  "align": "right", "pipe": "currency:USD" },
+          { "header": "Notes",  "field": "notes",         "width": "auto",  "truncate": "1-line" }
+        ],
+        "emptyState": { "icon": "pi pi-credit-card", "title": "No payments recorded", "body": "Payments will appear here after they are recorded." }
+      },
+      "record-payment-modal": {
+        "_description": "p-dialog for recording a payment against an invoice. Opened via ?action=record-payment (NG-13).",
+        "_source": "UX-PHASE-8-5-REVIEW.md §5.3",
+        "trigger": "?action=record-payment query param",
+        "component": "p-dialog",
+        "dialogWidth": "var(--sc-detail-edit-dialog-medium-width)",
+        "styleClass": "sc-detail-edit-dialog",
+        "focusTrap": true,
+        "appendTo": "body",
+        "fields": [
+          { "label": "Payment Method", "control": "p-select", "options": ["Cash", "Card", "Bank Transfer"], "required": true },
+          { "label": "Amount",         "control": "p-inputNumber", "mode": "currency", "currency": "USD", "required": true },
+          { "label": "Payment Date",   "control": "p-datepicker", "required": true },
+          { "label": "Notes",          "control": "p-textarea", "rows": 2, "required": false }
+        ],
+        "footer": ["Cancel (text)", "Record (primary, [loading]=submitting())"],
+        "closeNavigation": "router.navigate with ?action removed via queryParamsHandling: 'merge'"
+      }
+    }
+  },
+
+  "navigationPatterns": {
+    "_intent": "Shell navigation item registration. Each feature adds its nav item here as part of Phase 8.5.",
+    "navItems": [
+      {
+        "feature": "billing",
+        "label": "Billing",
+        "icon": "pi pi-file-invoice",
+        "routerLink": ["/billing"],
+        "permission": "Pages.Billing.Invoices",
+        "permissionDirective": "*scHasPermission=\"'Pages.Billing.Invoices'\"",
+        "position": "after-accounts",
+        "_added": "2026-06-02",
+        "_source": "FE-BIL-04 / UX-PHASE-8-5-REVIEW.md §6.1"
+      }
+    ]
+  },
+
+  "forbiddenPatterns": {
+    "_intent": "Patterns forbidden in Studio Commander screens. Any screen violating these receives FAIL in a UX layout audit.",
+    "patterns": [
+      { "id": "FP-01", "pattern": "Multiple primary action buttons on the same page surface", "rationale": "Ambiguity of intent; user cannot determine the dominant action", "fix": "One primary CTA per surface; demote others to secondary or text" },
+      { "id": "FP-02", "pattern": "Hardcoded hex, rgb(), or px values in component SCSS", "rationale": "Bypasses the token system; breaks dark mode and future retheming", "fix": "Define color in _tokens.scss first; use --sc-* CSS custom property" },
+      { "id": "FP-03", "pattern": "Accordion nested inside tab panel", "rationale": "Double-nesting interaction pattern; creates cognitive overload", "fix": "Restructure as split-view or separate route" },
+      { "id": "FP-04", "pattern": "activeTab = signal(...) for tab navigation", "rationale": "Violates SC-NN-01 — tabs are routes, not signal state", "fix": "Each tab is a child Angular route with routerLink; routerLinkActive for styling" },
+      { "id": "FP-05", "pattern": "p-speeddial as primary page action", "rationale": "Ambiguous, multi-primary — violates FP-01", "fix": "Use standard p-button in page header" },
+      { "id": "FP-06", "pattern": "p-table inside a reactive form for editable rows", "rationale": "p-table is a read-only data primitive; inline edit inside form contexts breaks the FormArray contract", "fix": "Use CSS grid table layout (see invoice-line-items-form-array pattern) for FormArray row inputs" },
+      { "id": "FP-07", "pattern": "Invoice status Void mapped to secondary severity without sc-tag--void styleClass", "rationale": "Void and Draft both use secondary severity but must be visually distinct", "fix": "Apply styleClass='sc-tag--void' + SCSS override using --sc-invoice-void-bg/fg tokens" },
+      { "id": "FP-08", "pattern": "Invoice detail rendered inside a split-pane column", "rationale": "Invoice detail has 2-tab routes and action buttons — insufficient column width for split-pane", "fix": "Full-page navigation from invoice list row click to /billing/:id/line-items" }
+    ]
+  }
+}

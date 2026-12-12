@@ -1,0 +1,56 @@
+---
+description: Accounts feature — descriptor-registered extensions vs codegen-owned surface (sc-accounts-foundations-0)
+alwaysApply: false
+---
+
+# Accounts codegen allowlist (`features/accounts/`)
+
+Accounts is **`emitWorkspace: true`** (`account-v2.descriptor.json`). The generator owns workspace shells, routed tabs, barrel, routes, resolve, placeholders, list shell, dynamic tabs, overview/details field-group tab, mutations scaffold, bindings placeholder, and orchestrator/edit-bridge filenames under `accounts-detail/` per manifest paths.
+
+Hand-authored surfaces are **descriptor-registered extensions** (preserve paths + tooling metadata):
+
+- **Source of truth:** `codegen.registeredExtensions[]` in `account-v2.descriptor.json`
+- **Fleet preserve merge:** `tools/generator/v2-workspace/preserve-emit-registry.ts` (loads account descriptor at runtime)
+- **Summary map:** `customMetadata.registeredFeatures` (e.g. billing inline payment methods)
+- **Supplemental notes:** `customMetadata.handAuthoredExtensions`
+
+## Descriptor-registered extensions (`codegen.registeredExtensions`)
+
+| Extension id | Surface | Notes |
+|--------------|---------|-------|
+| `account-list-hooks` | `account-list/_hooks/**` | List class hooks, header actions, SCSS |
+| `account-detail-hooks` | `accounts-detail/_hooks/**` | Shell hero: `detail.hero.titleField` displayName (account name, not studioName) + `accounts-detail-shell.hooks.ts` shellConfig.badges primeng-tag secondary pill for membershipTypeName (hero badge row under avatar+name); contact block studio link + address; credits `submitCreate` studio-from-account (`account-credits-tab.hooks.ts`); members row edit/delete overrides |
+| `account-core-mapper-model` | `core/mappers/account.mapper.ts`, `account.mapper.spec.ts`, `core/models/account.model.ts`, `core/services/account.stub.service.ts` | `studioName` mapping, `normalizeStudioId`, stub seed |
+| `client-credit-mapper-studio` | `core/mappers/client-credit.mapper.ts`, `core/services/clientCredit.http.service.ts` | `resolveStudioId` on create payload; http forwards explicit `studioId` |
+| `account-billing-payment-methods` | `components/account-payment-methods/**` (+ explicit `.ts`/`.html`/`.scss`), `models/account-payment-method.model.ts` | Inline on billing tab via `account-billing-tab.extra.html` + `account-billing-tab.hooks.ts`; `p-confirmDialog` `styleClass="apm__confirm-dialog"` |
+| `account-add-member-wizard` | `components/account-add-member-wizard/**` | 3-step add-member wizard on members tab via `account-members-tab.extra.html` + `account-members-tab.hooks.ts` (`openCreate` override); step 2 program field (`member-program-select`); package step passes `membershipType` + `program` to `createFromAccount` |
+| `member-personal-edit-dialog` | `members/components/member-personal-edit-dialog/**` | Same personal edit modal as members list row Edit; wired on account members tab via `account-members-tab.extra.html` + `account-members-tab.hooks.ts` (`openListEdit` / `subEntityModalEdit` override) |
+| `member-delete-confirm` | `members/components/member-delete-confirm/**` | Shared member hard-delete PrimeNG confirm (`key="member-delete"`); account members tab row/modal Delete via `account-members-tab.hooks.ts` + `MemberMutations.deleteMember`; members list uses same util from `member-list.class.ts` |
+| `account-payment-confirm-dialog-theme` | *(di-note — no preserve)* | Hand-maintained `.apm__confirm-dialog` spacing in `frontend/src/styles/_studio-commander-theme.scss`; generator never emits theme |
+| `account-components-disputes` | `components/account-billing-disputes/**` | Not yet wired |
+| `account-components-creation-wizard` | `components/account-creation-wizard/**` | Not yet routed |
+| `account-adjunct-models` | `features/accounts/models/**` | Adjunct models |
+| `account-mutations` / `account-bindings` | scaffold-once modules | |
+| `account-detail-shell-aria` | `accounts-detail-shell.aria.ts` | ARIA preset |
+
+## Codegen-owned tabs (regenerated — hooks merged, not preserved)
+
+`details`, `members`, `billing`, `subscriptions`, `refunds`, `documents`, `notes`, `contracts`, `family` — tab `*.component.*` files are emitted; business logic extends via `_hooks` + `*.extra.html` slots (hook merge zone registered, not overwritten). Week 1: billing embeds payment methods; members embeds add-member wizard.
+
+**Overview tab regen invariants (2026-06-03):** `account-overview-tab.component.ts` emits `modalFormHydrationKey` (`overview-tab-ts.ts`). Post-save refresh: `account-overview-tab.hooks.ts` (`refetchAccountFromGetAll` → Account/Get by id + `account-detail-refresh.util.ts`). List default page size: descriptor `views.list.tableView.pagination.defaultPageSize` = 10.
+
+**Do not** add `path: "billing"` with `tabKind: sub-entity-list` on payment-methods — that would skip billing tab emit. Only `account-payment-methods/**` is preserve-listed.
+
+**Sub-entity-list modal pills (codegen baseline 2026-05-30):** tabs with `rowDetail.modalFields` or reused child `views.list.columns` carrying `cellType: pill` emit `subEntityModalFieldDefs` with `format: 'pill'` + pill maps via `sub-entity-list-tab-ts.ts` — e.g. account credits status pill, account/studio members belt+status pills (reuse member list columns).
+
+## Hook merge zones (registered — merged on regen)
+
+All paths under `accounts-detail/_hooks/` and `account-list/_hooks/` — see extension ids above.
+
+## Adding new hand surfaces
+
+1. Add `codegen.registeredExtensions` entry with `preservePaths` (and `tabKind: "hook"` or `"stub"` as appropriate).
+2. Wire via `codegen.extensions` hook slots when merging into generated tabs.
+3. Run `npm run generate:screens` from `frontend/` and confirm preserve logs for hand paths only.
+
+Maintainer sync: `node tools/generator/scripts/sync-registered-extensions.mjs`

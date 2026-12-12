@@ -1,0 +1,169 @@
+{
+  "_note": "JSON sibling of wu-lifecycle.yml. Both files MUST stay in lock-step. The YAML is the human-edited source; this JSON is the machine-readable sibling consumed by validate-state-transitions.sh when PyYAML is not installed. CI runs a drift check.",
+  "scope": "work_unit",
+  "schema_version": 1,
+  "states": [
+    "pending",
+    "in_progress",
+    "qa_review",
+    "security_review",
+    "complete",
+    "blocked",
+    "deferred",
+    "cancelled"
+  ],
+  "terminal_states": [
+    "complete",
+    "cancelled",
+    "deferred"
+  ],
+  "transitions": [
+    {
+      "from": "pending",
+      "to": "in_progress",
+      "required_owner": "Engineer",
+      "required_fields": [
+        "verifier_command",
+        "acceptance_ids"
+      ],
+      "notes": "Engineer picks up an open WU with a defined verifier and acceptance IDs."
+    },
+    {
+      "from": "in_progress",
+      "to": "qa_review",
+      "required_owner": "Engineer",
+      "required_fields": [
+        "completion_report_id"
+      ],
+      "notes": "Engineer hands off to QA after publishing the completion report."
+    },
+    {
+      "from": "in_progress",
+      "to": "blocked",
+      "required_owner": "Engineer",
+      "notes": "Engineer marks a blocker; state_transitions row should set `note`."
+    },
+    {
+      "from": "qa_review",
+      "to": "in_progress",
+      "required_owner": "QA",
+      "notes": "QA bounces back for fixes."
+    },
+    {
+      "from": "qa_review",
+      "to": "security_review",
+      "required_owner": "QA",
+      "required_evidence": true,
+      "notes": "QA passes; security review required (default for any WU touching 8FA-SEC standards or core_contract_touched=true)."
+    },
+    {
+      "from": "qa_review",
+      "to": "complete",
+      "required_owner": "QA",
+      "required_evidence": true,
+      "required_fields": [
+        "evidence_ids",
+        "completion_report_id"
+      ],
+      "notes": "QA closes a WU that has no security gate. Schema if/then enforces evidence_ids non-empty."
+    },
+    {
+      "from": "security_review",
+      "to": "complete",
+      "required_owner": "Security",
+      "required_evidence": true,
+      "required_fields": [
+        "evidence_ids",
+        "completion_report_id"
+      ],
+      "notes": "Security signs off; this is the final transition for security-impacting WUs."
+    },
+    {
+      "from": "security_review",
+      "to": "in_progress",
+      "required_owner": "Security",
+      "notes": "Security bounces back for changes."
+    },
+    {
+      "from": "blocked",
+      "to": "in_progress",
+      "required_owner": "PM",
+      "required_fields": [
+        "verifier_command"
+      ],
+      "notes": "Blocker resolved; PM moves WU back into flight."
+    },
+    {
+      "from": "blocked",
+      "to": "cancelled",
+      "required_owner": "PM",
+      "notes": "PM kills a permanently blocked WU; state_transitions row should reference a DEC-NNN."
+    },
+    {
+      "from": "blocked",
+      "to": "deferred",
+      "required_owner": "PM",
+      "notes": "Deferred to a future sprint; not in current scope."
+    },
+    {
+      "from": "pending",
+      "to": "cancelled",
+      "required_owner": "PM",
+      "notes": "PM cancels before any work begins."
+    },
+    {
+      "from": "pending",
+      "to": "deferred",
+      "required_owner": "PM",
+      "notes": "PM defers an open WU to a future sprint."
+    },
+    {
+      "from": "in_progress",
+      "to": "cancelled",
+      "required_owner": "PM",
+      "notes": "PM kills mid-flight; requires DEC-NNN reference and `note`."
+    }
+  ],
+  "forbidden_transitions": [
+    {
+      "from": "pending",
+      "to": "complete",
+      "reason": "Skips QA + security review entirely; schema if/then would also reject."
+    },
+    {
+      "from": "pending",
+      "to": "qa_review",
+      "reason": "WU must be picked up (in_progress) before it can be reviewed."
+    },
+    {
+      "from": "in_progress",
+      "to": "complete",
+      "reason": "Closing a WU without QA evidence is forbidden; route through qa_review."
+    },
+    {
+      "from": "in_progress",
+      "to": "security_review",
+      "reason": "QA must run before security review."
+    },
+    {
+      "from": "complete",
+      "to": "in_progress",
+      "reason": "Reopening a complete WU is forbidden \u2014 open a new WU and link via depends_on."
+    },
+    {
+      "from": "complete",
+      "to": "qa_review",
+      "reason": "Same as above."
+    },
+    {
+      "from": "cancelled",
+      "to": "in_progress",
+      "reason": "Resurrecting a cancelled WU is forbidden \u2014 open a new WU."
+    },
+    {
+      "from": "deferred",
+      "to": "complete",
+      "reason": "Deferred WUs must be re-opened (deferred -> in_progress via PM amendment) before they can complete."
+    }
+  ]
+}

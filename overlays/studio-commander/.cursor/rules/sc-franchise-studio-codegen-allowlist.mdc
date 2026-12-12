@@ -1,0 +1,71 @@
+---
+description: Franchise & Studio features — hand-registered routes with persona guards (multi-persona-auth sprint)
+alwaysApply: false
+---
+
+# Franchise & Studio codegen allowlist
+
+Both `franchise-v2.descriptor.json` (segment `franchises`) and `studio-v2.descriptor.json` (segment `studios`) use `emitWorkspace: true`. The generator owns their workspace/detail/list component files **but must not emit route entries** for them in `generated/entity-routes.entries.ts`, because those routes are hand-registered in `app.routes.ts` with persona guards from the **multi-persona-auth sprint**.
+
+## Why routes are reserved
+
+`app.routes.ts` declares these routes **before** `...GENERATED_ENTITY_ROUTES` with explicit `canActivate` guards:
+
+```ts
+// franchise — host persona only
+{ path: ROUTE_SEGMENTS.franchise, canActivate: [authGuard, personaGuard(['host'])], ... }
+
+// studio — host or franchiseAdmin
+{ path: ROUTE_SEGMENTS.studio, canActivate: [authGuard, personaGuard(['host', 'franchiseAdmin'])], ... }
+```
+
+Without reservation the generator would emit dead, unguarded duplicate entries in `entity-routes.entries.ts`. Angular first-match semantics would still apply the guards today, but any future reordering could silently bypass them.
+
+## Protection mechanism
+
+Both segments (`'franchises'`, `'studios'`) are listed in `RESERVED_SHELL_PATH_SEGMENTS` inside `tools/generator/entity-routes-aggregate.ts`. The generator will skip them when building `entity-routes.entries.ts`.
+
+**Do not remove them from `RESERVED_SHELL_PATH_SEGMENTS` without also updating `app.routes.ts`** to remove the hand-authored persona-guarded entries.
+
+## Codegen-owned surface (still generated)
+
+The generator still owns all other feature files for both entities:
+
+| File pattern | Owner |
+|---|---|
+| `franchise-workspace.component.{ts,html,scss}` | generator |
+| `franchise.routes.ts` | generator |
+| `franchise.resolve.ts` | generator |
+| `franchise-detail/**` | generator |
+| `franchise-list/**` | generator |
+| `studio-workspace.component.{ts,html,scss}` | generator |
+| `studio.routes.ts` | generator |
+| `studio.resolve.ts` | generator |
+| `studio-detail/**` | generator |
+| `studio-list/**` | generator |
+
+## Hand-authored surface (protected from generation)
+
+| File | Why protected |
+|---|---|
+| `frontend/src/app/app.routes.ts` | Not in generator write path; imports `GENERATED_ENTITY_ROUTES` |
+| `frontend/src/app/app.config.ts` | Not in generator write path; imports `GENERATED_HTTP_FEATURE_PROVIDERS` |
+| `frontend/src/app/core/providers/shell-adapters.ts` | Not in generator write path; `HttpPermissionAdapter` wired here |
+| `frontend/src/environments/environment.ts` | Not in generator write path |
+| `frontend/src/app/core/auth/user-persona.ts` | Not in generator write path |
+| `frontend/src/app/core/auth/persona-redirect.service.ts` | Not in generator write path |
+| `frontend/src/app/core/auth/http-auth.adapter.ts` | Not in generator write path |
+| `frontend/src/app/core/permissions/http-permission.adapter.ts` | Not in generator write path |
+| `frontend/src/app/core/guards/persona.guard.ts` | Not in generator write path |
+| `frontend/src/app/core/guards/permission.guard.ts` | Not in generator write path |
+| `frontend/src/app/core/models/auth.models.ts` | Not in generator write path |
+
+## Verification
+
+After `npm run generate:screens`, confirm:
+
+1. `entity-routes.entries.ts` does **not** contain `path: 'franchises'` or `path: 'studios'`
+2. `app.routes.ts` still imports `personaGuard` and `permissionGuard`
+3. `app.routes.ts` still has `canActivate: [authGuard, personaGuard(['host'])]` on the franchise route
+4. `app.config.ts` still has `authAdapter.initializeFromStorage()` in `provideAppInitializer`
+5. `shell-adapters.ts` still wires `HttpPermissionAdapter` (not `StubPermissionAdapter`) in `provideShellAdapters()`

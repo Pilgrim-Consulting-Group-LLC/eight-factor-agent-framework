@@ -1,0 +1,16 @@
+# 8figure standards-checks — Semgrep top-level config.
+#
+# This file pulls in every per-shard ruleset under rulesets/. New shard
+# families add a folder; new rules go in YAML files inside the relevant
+# folder. See ../README.md "Author-a-rule workflow".
+#
+# Severity convention:
+#   ERROR   — fails the build; matches an anti-pattern from an 8FA-* shard
+#             that the framework treats as a hard rule.
+#   WARNING — does not fail the build; reviewer triages.
+
+rules: []
+
+# Per-shard rules live in rulesets/*/*.yml and are loaded automatically
+# when this file is passed as --config. Semgrep treats this file plus
+# everything under the same directory tree as the active ruleset.

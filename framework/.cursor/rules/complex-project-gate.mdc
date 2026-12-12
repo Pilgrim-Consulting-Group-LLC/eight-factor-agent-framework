@@ -1,0 +1,71 @@
+---
+description: Gate — complex projects must pass PM readiness audit before implementation begins.
+alwaysApply: true
+---
+
+# Complex Project Implementation Gate
+
+## Rule
+
+**No complex project may begin implementation without a PM readiness audit.**
+
+A project is **complex** if any of the following are true:
+
+- Estimated scope ≥ 3 man-days
+- Touches ≥ 2 layers (`src/server/` + `src/client/`, or server + `drizzle/`, or any combination spanning more than one slice)
+- Involves auth, session, JWT, or password-handling changes
+- Involves per-user / per-organization data scoping or any new authorization boundary
+- Creates new tRPC procedures or modifies existing tRPC contract shapes
+- Involves Drizzle schema changes or data migrations
+- Introduces new third-party integrations (Shopify, Klaviyo, Resend, Slack, Google APIs, AWS S3, Stripe, etc.)
+- Involves PII, financial data, customer-supplied content, or credential handling
+- Spans multiple sprints or requires phased rollout
+- Touches the modular-monolith vertical-slice boundaries described in `docs/plans/refactor/code-review.md` (composition root, `AppContext`, `*.ports.ts` interfaces, registries)
+
+## What must exist before implementation
+
+Complex projects require a **full project package** at `docs/features/{project-slug}/` containing:
+
+1. `project-background.md` — context, goals, stakeholders, success definition
+2. `project-plan.md` — phases, milestones, risk register, definition of done
+3. `security-plan.md` — threat model, controls, 8FA-SEC-* mapping
+4. `quality-plan.md` — quality objectives, test layers, QA gates
+5. `risk-management-plan.md` — consolidated risks, rollback policy
+6. `units-of-work/README.md` — dependency graph and unit index
+7. Individual unit files with **all three standards matrices** (quality, security, coding)
+8. `ARCHITECT-REVIEW-SUMMARY.md` — architect verdict and findings
+9. `QA-AUDIT-SUMMARY.md` — QA verdict and findings
+10. `SECURITY-AUDIT-SUMMARY.md` — security verdict and findings
+
+## How to create these artifacts
+
+Use the PM's **project inception** skill: `.cursor/contexts/senior-pm/skills/project-inception/SKILL.md`
+
+## How to verify readiness
+
+Use the PM's **implementation readiness audit** skill: `.cursor/contexts/senior-pm/skills/implementation-readiness-audit/SKILL.md`
+
+The audit issues **GO**, **GO WITH CONDITIONS**, or **NO-GO**. Only **GO** or **GO WITH CONDITIONS** (with conditions documented) allows implementation to proceed.
+
+## Enforcement
+
+When any persona is asked to implement work that meets the complexity criteria above:
+
+1. **Check** whether a project package exists at the expected path.
+2. If **no package exists**, stop and inform the user:
+   > This project meets the complexity threshold for a full project analysis. Before implementation can begin, run project inception (`plan project` or `project inception`) to produce the required artifacts, then run a readiness audit (`audit the plan` or `readiness check`).
+3. If a **package exists but has not been audited**, suggest running the readiness audit first.
+4. If the audit verdict is **NO-GO**, do not proceed with implementation. List the blocking items.
+
+## Exceptions
+
+- **Hotfix for production incident** — implement first, document retroactively. Note the exception in the PR description and completion report.
+- **Spike / time-boxed exploration** — a spike is not implementation. Spikes produce findings that feed back into the project package, not shipped code.
+- **Fast-track work** — per `ORCHESTRATION.md`, genuinely small low-risk work (single-file fix, format-only, docs-only) can skip inception. If scope expands, fall back to the full process.
+
+## References
+
+- [ORCHESTRATION.md](../ORCHESTRATION.md) — project inception and unit delivery pipelines
+- [Project inception skill](../contexts/senior-pm/skills/project-inception/SKILL.md)
+- [Implementation readiness audit](../contexts/senior-pm/skills/implementation-readiness-audit/SKILL.md)
+- [Unit of work example](../prompts/templates/unit-of-work.example.md)

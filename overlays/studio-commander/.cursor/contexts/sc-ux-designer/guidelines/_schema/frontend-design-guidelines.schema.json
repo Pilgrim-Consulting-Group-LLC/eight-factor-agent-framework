@@ -1,0 +1,440 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://8fa.example.com/schemas/frontend-design-guidelines.schema.json",
+  "title": "Frontend Design Guidelines",
+  "description": "Per-platform UI/UX consistency contract authored by the Senior UX Designer persona. Codifies layout grids, panel patterns, spacing, screen flow, grouping rules, and forbidden patterns.",
+  "type": "object",
+  "required": ["meta", "breakpoints", "spacing", "grid", "surfaces", "panels", "pageTemplates", "screenFlow", "grouping", "interactionPatterns", "typography", "color", "shape", "motion", "accessibility", "forbiddenPatterns", "governance"],
+  "additionalProperties": false,
+
+  "properties": {
+    "$schema": { "type": "string" },
+
+    "meta": {
+      "type": "object",
+      "required": ["platform", "version", "owner", "stack", "lastReviewed", "accessibilityFloor", "changelog"],
+      "additionalProperties": false,
+      "properties": {
+        "platform":             { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Kebab-case platform slug." },
+        "displayName":          { "type": "string" },
+        "version":              { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Semver." },
+        "owner":                { "type": "string", "description": "Persona slug or team name." },
+        "stack":                { "type": "string", "enum": ["angular", "react", "svelte", "vue", "mvc-razor", "blazor", "mobile-react-native", "mobile-flutter", "mobile-swift", "mobile-kotlin", "desktop-electron", "desktop-tauri"] },
+        "lastReviewed":         { "type": "string", "format": "date" },
+        "accessibilityFloor":   {
+          "type": "object",
+          "required": ["wcag"],
+          "properties": {
+            "wcag": { "type": "string", "enum": ["A", "AA", "AAA"] },
+            "companionStandard": { "type": "string" }
+          }
+        },
+        "companionStandards":   { "type": "array", "items": { "type": "string" } },
+        "changelog": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["version", "date", "author", "summary", "breaking"],
+            "properties": {
+              "version":        { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+              "date":           { "type": "string", "format": "date" },
+              "author":         { "type": "string" },
+              "summary":        { "type": "string" },
+              "breaking":       { "type": "boolean" },
+              "migrationNotes": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+
+    "breakpoints": {
+      "type": "object",
+      "required": ["tiers", "designReferenceWidth", "mobileFirst"],
+      "properties": {
+        "_intent": { "type": "string" },
+        "tiers": {
+          "type": "object",
+          "minProperties": 4,
+          "patternProperties": {
+            "^[a-z]{1,3}$": {
+              "type": "object",
+              "required": ["min"],
+              "properties": {
+                "min":             { "type": "integer", "minimum": 0 },
+                "max":             { "type": ["integer", "null"], "minimum": 0 },
+                "primaryUseCase":  { "type": "string" }
+              }
+            }
+          }
+        },
+        "designReferenceWidth": { "type": "integer", "minimum": 320 },
+        "mobileFirst":          { "type": "boolean" }
+      }
+    },
+
+    "spacing": {
+      "type": "object",
+      "required": ["unit", "base", "scale", "intentMap"],
+      "properties": {
+        "_intent": { "type": "string" },
+        "unit":    { "type": "string", "enum": ["rem", "px", "pt"] },
+        "base":    { "type": "number", "minimum": 1 },
+        "scale": {
+          "type": "object",
+          "minProperties": 8,
+          "patternProperties": {
+            "^space\\.\\d+$": {
+              "type": "object",
+              "required": ["value", "use"],
+              "properties": {
+                "value":  { "type": "number", "minimum": 0 },
+                "px":     { "type": "number", "minimum": 0 },
+                "use":    { "type": "string", "minLength": 10 }
+              }
+            }
+          }
+        },
+        "intentMap": {
+          "type": "object",
+          "description": "Named intents mapped to specific spacing tokens. Engineers cite the intent rather than the raw token where possible.",
+          "patternProperties": { "^[a-zA-Z]+$": { "type": "string", "pattern": "^space\\." } }
+        }
+      }
+    },
+
+    "grid": {
+      "type": "object",
+      "required": ["perBreakpoint", "contentSectionPatterns", "rules"],
+      "properties": {
+        "_intent": { "type": "string" },
+        "perBreakpoint": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-z]{1,3}$": {
+              "type": "object",
+              "required": ["containerMaxWidth", "columns", "gutter", "outerMargin"],
+              "properties": {
+                "containerMaxWidth": { "type": "string" },
+                "columns":           { "type": "integer", "minimum": 1, "maximum": 24 },
+                "gutter":            { "type": "string", "pattern": "^space\\." },
+                "outerMargin":       { "type": "string", "pattern": "^space\\." }
+              }
+            }
+          }
+        },
+        "contentSectionPatterns": {
+          "type": "object",
+          "required": ["patterns"],
+          "properties": {
+            "_intent":  { "type": "string" },
+            "patterns": {
+              "type": "object",
+              "patternProperties": {
+                "^[a-z][a-z0-9-]*$": {
+                  "type": "object",
+                  "required": ["description", "spans"],
+                  "properties": {
+                    "description":  { "type": "string" },
+                    "spans": {
+                      "type": "object",
+                      "description": "Map of breakpoint → array of column spans summing to that breakpoint's column count.",
+                      "patternProperties": { "^[a-z]{1,3}$": { "type": "array", "items": { "type": "integer", "minimum": 1 } } }
+                    },
+                    "stackBelow":   { "type": "string", "description": "Breakpoint at which the pattern collapses to single column." },
+                    "wrapAt":       { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rules": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "surfaces": {
+      "type": "object",
+      "required": ["tiers", "elevationRules"],
+      "properties": {
+        "_intent": { "type": "string" },
+        "tiers": {
+          "type": "object",
+          "minProperties": 3,
+          "patternProperties": {
+            "^[a-zA-Z][a-zA-Z0-9]*$": {
+              "type": "object",
+              "required": ["elevation", "background", "use"],
+              "properties": {
+                "elevation":  { "type": "integer", "minimum": 0, "maximum": 5 },
+                "background": { "type": "string" },
+                "border":     { "type": ["string", "null"] },
+                "shadow":     { "type": ["string", "null"] },
+                "radius":     { "type": ["string", "null"] },
+                "use":        { "type": "string" }
+              }
+            }
+          }
+        },
+        "elevationRules": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "panels": {
+      "type": "object",
+      "description": "Panel patterns. Each property is a panel slot (topAppBar, leftNav, rightInspector, bottomDrawer, commandPalette, etc.) with that panel's behavior contract. The `_intent` key is reserved for documentation.",
+      "properties": {
+        "_intent": { "type": "string" }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "presence":    { "type": "string", "enum": ["always", "context-dependent", "optional"] },
+          "dockStates":  { "type": "array", "items": { "type": "string" } },
+          "perBreakpoint": {
+            "type": "object",
+            "patternProperties": {
+              "^[a-z]{1,3}$": {
+                "type": "object",
+                "properties": {
+                  "default":        { "type": "string" },
+                  "userMayChange":  { "type": "boolean" },
+                  "trigger":        { "type": "string" }
+                }
+              }
+            }
+          },
+          "rules": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "pageTemplates": {
+      "type": "object",
+      "description": "Sanctioned page templates. Each is a key (kebab-case) → template definition. The `_intent` key is reserved for documentation.",
+      "minProperties": 4,
+      "properties": {
+        "_intent": { "type": "string" }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["description", "regions"],
+        "properties": {
+          "description":    { "type": "string", "minLength": 20 },
+          "regions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["required", "contains"],
+              "properties": {
+                "required":              { "type": "boolean" },
+                "contains":              { "type": "array", "items": { "type": "string" } },
+                "primaryActionPosition": { "type": "string" },
+                "placement":             { "type": "string" },
+                "panelRef":              { "type": "string" },
+                "sticky":                { "type": "boolean" },
+                "gridPattern":           { "type": "string" }
+              }
+            }
+          },
+          "gridPattern":      { "type": "string" },
+          "primaryAction":    {
+            "type": "object",
+            "description": "Optional. Templates without a primary CTA (e.g. split-view, settings) omit this; some templates declare per-section actions instead.",
+            "required": ["kind", "position"],
+            "properties": {
+              "kind":     { "type": "string" },
+              "position": { "type": "string" },
+              "label":    { "type": "string" }
+            }
+          },
+          "loadingPattern":   { "type": "string" },
+          "emptyStatePattern":{ "type": "string" },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["route", "componentPath"],
+              "properties": {
+                "route":         { "type": "string" },
+                "componentPath": { "type": "string" }
+              }
+            }
+          },
+          "rules":        { "type": "array", "items": { "type": "string" } },
+          "doNotUseFor":  { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "screenFlow": {
+      "type": "object",
+      "required": ["primaryAction", "navigation", "notifications", "modal"],
+      "properties": {
+        "_intent":       { "type": "string" },
+        "primaryAction": { "type": "object" },
+        "navigation":    { "type": "object" },
+        "notifications": { "type": "object" },
+        "modal":         { "type": "object" }
+      }
+    },
+
+    "grouping": {
+      "type": "object",
+      "required": ["hierarchyOfSeparation", "rules"],
+      "properties": {
+        "_intent":               { "type": "string" },
+        "hierarchyOfSeparation": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["level", "mechanism", "use"],
+            "properties": {
+              "level":     { "type": "integer", "minimum": 1 },
+              "mechanism": { "type": "string" },
+              "use":       { "type": "string" }
+            }
+          }
+        },
+        "rules":        { "type": "array", "items": { "type": "string" } },
+        "antiPatterns": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "interactionPatterns": {
+      "type": "object",
+      "required": ["loading", "empty", "error", "confirmation"],
+      "properties": {
+        "_intent": { "type": "string" }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "patterns": { "type": "object" },
+          "rules":    { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "typography": {
+      "type": "object",
+      "required": ["fontFamily", "ramp"],
+      "properties": {
+        "_intent":    { "type": "string" },
+        "fontFamily": { "type": "object" },
+        "ramp": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-zA-Z][a-zA-Z0-9.]*$": {
+              "type": "object",
+              "required": ["fontSize", "lineHeight", "weight", "use"],
+              "properties": {
+                "fontSize":   { "type": "number" },
+                "lineHeight": { "type": "number" },
+                "weight":     { "type": "integer", "minimum": 100, "maximum": 900 },
+                "use":        { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "color": {
+      "type": "object",
+      "required": ["tokens", "rules"],
+      "properties": {
+        "_intent": { "type": "string" },
+        "tokens": {
+          "type": "object",
+          "patternProperties": {
+            "^color\\.": {
+              "type": "object",
+              "required": ["light", "dark"],
+              "properties": {
+                "light": { "type": "string" },
+                "dark":  { "type": "string" }
+              }
+            }
+          }
+        },
+        "rules": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "shape": {
+      "type": "object",
+      "required": ["radius", "shadow"],
+      "properties": {
+        "radius": { "type": "object" },
+        "shadow": { "type": "object" }
+      }
+    },
+
+    "motion": {
+      "type": "object",
+      "required": ["duration", "easing", "rules"],
+      "properties": {
+        "_intent":  { "type": "string" },
+        "duration": { "type": "object" },
+        "easing":   { "type": "object" },
+        "rules":    { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "accessibility": {
+      "type": "object",
+      "required": ["wcagLevel", "rules"],
+      "properties": {
+        "_intent":     { "type": "string" },
+        "wcagLevel":   { "type": "string", "enum": ["A", "AA", "AAA"] },
+        "rules":       { "type": "array", "items": { "type": "string" } },
+        "companions":  { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "forbiddenPatterns": {
+      "type": "object",
+      "required": ["list"],
+      "properties": {
+        "_intent": { "type": "string" },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "pattern", "rationale", "fixWith"],
+            "properties": {
+              "id":        { "type": "string", "pattern": "^FP-\\d{2,}$" },
+              "pattern":   { "type": "string" },
+              "rationale": { "type": "string" },
+              "fixWith":   { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "governance": {
+      "type": "object",
+      "required": ["amendmentPolicy", "reviewCadence", "deprecation"],
+      "properties": {
+        "_intent":         { "type": "string" },
+        "amendmentPolicy": { "type": "object" },
+        "reviewCadence":   { "type": "object" },
+        "deprecation":     { "type": "object" }
+      }
+    },
+
+    "codegen": {
+      "type": "object",
+      "properties": {
+        "_intent":              { "type": "string" },
+        "outputs":              { "type": "array" },
+        "regenerationCommand":  { "type": "string" },
+        "ciCheck":              { "type": "string" }
+      }
+    }
+  }
+}

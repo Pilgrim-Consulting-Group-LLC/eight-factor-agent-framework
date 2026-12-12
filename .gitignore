@@ -1,0 +1,8 @@
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Never commit live register data if copied locally for testing
+framework/.cursor/registers/projects.json
+framework/.cursor/registers/PROJECT-REGISTER.md

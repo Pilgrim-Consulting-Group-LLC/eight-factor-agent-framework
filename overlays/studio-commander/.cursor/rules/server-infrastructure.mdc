@@ -1,0 +1,26 @@
+---
+description: Server infrastructure, domains, and IPs for tigerrock.chat and heatmap.chat
+globs: docs/**/*.md,scripts/**/*.conf,scripts/**/*.nginx*
+alwaysApply: false
+---
+
+# Server Infrastructure
+
+## Domains and IPs
+
+| Domain | IP | Backend Port | Nginx Config |
+|--------|-----|--------------|--------------|
+| tigerrock.chat | 172.185.48.13 | 8501 | `/etc/nginx/conf.d/tigerrock-chat.conf` |
+| heatmap.chat | 20.120.33.214 | 8502 | `/etc/nginx/conf.d/heatmap-chat.conf` |
+
+## SSH
+
+- **tigerrock.chat:** `ssh azureuser@172.185.48.13`
+- **heatmap.chat:** `ssh azureuser@20.120.33.214` (if on separate VM) or same host if name-based
+
+## Project Paths
+
+- tigerrock-chat: `/home/azureuser/tigerrock-chat`
+- heatmap-chat: `/home/azureuser/heatmap-chat` (or equivalent)
+
+When editing server docs or nginx configs, use these IPs and ports.

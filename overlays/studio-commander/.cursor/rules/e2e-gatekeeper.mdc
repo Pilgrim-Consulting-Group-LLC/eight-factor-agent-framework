@@ -1,0 +1,36 @@
+---
+description: E2E Gatekeeper — automatically generates and validates E2E test descriptors after code generation to ensure 100% coverage.
+alwaysApply: true
+---
+
+# E2E Gatekeeper
+
+## Trigger
+- Any modification to files in `frontend/src/app/descriptors/`
+- Any modification to files in `tools/generator/`
+- Execution of `npm run generate:screens`
+- "Done", "Finished", "Complete", "Verified" (Confirmation phrases)
+
+## Non-Negotiable Workflow (Hard Rules)
+
+1. **Automated Test Generation**: After generating or modifying any UI component via the descriptor-generator, you MUST ensure that `npm run generate:screens` has been executed. This command now automatically triggers `generateE2ETestDescriptors` which updates `tests/test-catalog.json`.
+
+2. **Catalog Validation**: Before confirming completion of any task that touches the UI or the generator, you MUST run:
+   ```bash
+   npm run e2e:validate-catalog
+   ```
+   If this command fails, the task is NOT done. You must fix the routing or metadata until the catalog is valid.
+
+3. **Stale Test Cleanup**: If an entity is deleted or renamed, you MUST run the generator to prune stale tests from `tests/test-catalog.json`.
+
+4. **PM Confirmation Block**: The Senior PM persona is FORBIDDEN from marking a Work Unit (WU) as `complete` unless:
+   - `npm run e2e:validate-catalog` passes.
+   - The number of `auto-generated` tests in `tests/test-catalog.json` has been verified to cover the new features.
+
+5. **Diagnostic Verification**: Use `npm run pw:fixtures:doctor` to ensure that the stub data IDs used in the auto-generated tests actually exist in the codebase.
+
+## Verifier Command
+Engineers should use the following composite command to verify their work:
+```bash
+npm run generate:screens && npm run e2e:validate-catalog && npm run pw:fixtures:doctor
+```

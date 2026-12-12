@@ -1,0 +1,67 @@
+# 8FA-OBS-01 R1: no console.* calls in refactor-owned code
+# ---------------------------------------------------------
+# Applies to NEW code created by the Foundation refactor project:
+#   - src/server/_core/  (new port files: logger.ts, featureFlag.ts, etc.)
+#   - src/server/composition/  (new composition root)
+#   - src/server/_modules/     (new vertical-slice modules)
+#
+# DOES NOT apply to pre-refactor legacy files in _core/ (index.ts, env.ts,
+# oauth.ts, etc.) — those are excluded explicitly below and will be migrated
+# to use LoggerPort in their own future WUs. Remove a file from the exclude
+# list once it has been migrated to use the LoggerPort interface.
+#
+# Why this rule matters: console.* in port/adapter/module code bypasses
+# LoggerPort and redact.ts, potentially leaking secrets or PII to stdout
+# before the Pino adapter has a chance to redact them.
+#
+# Pass / fail fixtures: ./fixtures/8fa-obs-01-r1-no-console-in-core/
+#
+# Linked 8FA-* IDs: 8FA-OBS-01 (structured logging), 8FA-SEC-04 (PII),
+#                   8FA-SEC-08 (secrets).
+# Owner: Senior Standards Process Engineer.
+
+rules:
+  - id: 8fa-obs-01-r1-no-console-in-refactor-code
+    severity: ERROR
+    languages: [typescript]
+    message: >-
+      8FA-OBS-01 R1: console.* call detected in refactor-owned code.
+      New port, adapter, and module files must use LoggerPort (injected
+      via AppContext) rather than console directly. Direct console output
+      bypasses redact.ts and can leak secrets/PII unredacted.
+    metadata:
+      shard: 8FA-OBS-01
+      rule_number: R1
+      author: standards-process-engineer
+    paths:
+      include:
+        - "/src/server/_modules/**/*.ts"
+        - "/src/server/composition/**/*.ts"
+        - "/src/server/_core/**/*.ts"
+      exclude:
+        - "/src/server/**/*.test.ts"
+        - "/src/server/**/*.spec.ts"
+        - "/src/server/**/__tests__/**"
+        - "/src/server/_core/context.ts"
+        - "/src/server/_core/cookies.ts"
+        - "/src/server/_core/dataApi.ts"
+        - "/src/server/_core/env.ts"
+        - "/src/server/_core/imageGeneration.ts"
+        - "/src/server/_core/index.ts"
+        - "/src/server/_core/llm.ts"
+        - "/src/server/_core/map.ts"
+        - "/src/server/_core/notification.ts"
+        - "/src/server/_core/oauth.ts"
+        - "/src/server/_core/sdk.ts"
+        - "/src/server/_core/systemRouter.ts"
+        - "/src/server/_core/trpc.ts"
+        - "/src/server/_core/vite.ts"
+        - "/src/server/_core/voiceTranscription.ts"
+        - "/src/server/_core/types/**"
+        - "**/node_modules/**"
+    pattern-either:
+      - pattern: console.log(...)
+      - pattern: console.error(...)
+      - pattern: console.warn(...)
+      - pattern: console.info(...)
+      - pattern: console.debug(...)

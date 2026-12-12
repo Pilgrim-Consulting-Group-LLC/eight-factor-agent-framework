@@ -1,0 +1,83 @@
+---
+description: Education feature — descriptor-registered extensions vs codegen-owned surface (p2-education / SP-10a)
+alwaysApply: false
+---
+
+# Education codegen allowlist (`features/education/`)
+
+**Status: no descriptor exists yet.** SP-10a (design-system groundwork) ships no screens and no
+descriptor edits — this file exists ahead of the descriptor so the governance pattern is settled
+*before* SP-10b writes the first hand-owned line, not reverse-engineered after the fact. Modelled
+on [`sc-members-codegen-allowlist.mdc`](sc-members-codegen-allowlist.mdc); read that file first if
+the `codegen.registeredExtensions[]` mechanism is unfamiliar.
+
+## What's coming, and who owns which descriptor
+
+Per `docs/features/p2-education/master-register.json` (`AD-04`), content items are **not** a new
+entity: `MediaFile` (feature `curriculum-media`, descriptor
+`frontend/src/app/descriptors/screens/media-file.descriptor.json`) is the canonical N6 content item,
+extended in place by SP-01. That descriptor's own codegen-owned/hand-owned split is out of this
+file's scope until SP-01 lands.
+
+A new top-level `education-v2.descriptor.json` is expected from **SP-09** (descriptor seeds) /
+**SP-10b** (staff surfaces), covering `EducationCollection` (AD-11, new entity), the access-rule
+authoring surface (SP-03's closed five-subject enum), and the instructor-track area (SP-05/SP-06).
+**SP-10c** (member surfaces) runs under `--portal-*` discipline (`DEC-2`) and is governed separately
+from this file's `features/education/` scope.
+
+**Rule, effective the moment that descriptor exists:** every hand-owned tab, route, or component
+under `features/education/` is a `codegen.registeredExtensions[]` entry — `preservePaths`,
+`features`, and a table row here — added in the **same commit** that adds the hand code. A hand
+file with no registration is what the unprotected-hand-edit probe (`README.md`'s gate item 2)
+exists to catch; it will be silently clobbered by the next `npm run generate:screens`.
+
+## Descriptor-registered extensions (`codegen.registeredExtensions`)
+
+_Empty — no rows exist until `education-v2.descriptor.json` does. Do not pre-populate this table
+with anticipated tabs; add a row only when the descriptor entry and the hand code land together._
+
+| Extension id | Tab path | Surface | Notes |
+|--------------|----------|---------|-------|
+| _none yet_ | | | |
+
+## Hand-owned zones already decided (SP-10a), ahead of the descriptor
+
+These exist today, are **not** descriptor output, and are not registered extensions because they
+sit outside `features/education/` entirely — but SP-10b/SP-10c are expected to consume them rather
+than re-inventing equivalents:
+
+| Zone | Path | Notes |
+|------|------|-------|
+| Plain-language access-rule formatter | `frontend/src/app/shared/utils/describe-access-rule.ts` (+ `.spec.ts`) | Pure function, exported from `@shared`. Renders SP-03's closed five-subject enum (`RankAtOrAbove \| StandingActive \| PackageTierAtOrAbove \| TrackEnrolled \| Open`) as plain language — `'White Belt and above'`, `'Active members only'`, `'Anyone'`. SP-10b's rule-authoring UI **must** call this rather than switching on the enum itself; per SP-10b's notes, that surface "renders PLAIN LANGUAGE, never raw enum keys" and is judged on it. |
+| Media authoring components | `frontend/src/app/shared/components/media-manager/**`, `frontend/src/app/shared/components/media-upload/**` | Pre-existing, token-passed by SP-10a. Content items delegate storage to the media module via a nullable `MediaObjectId` FK (AD-03) — the library UI should reuse these components for asset upload/selection rather than building education-specific equivalents. |
+| Education colour gate | `frontend/scripts/check-education-colour-gate.mjs` (`npm run verify:education-colour-gate` from `frontend/`) | Hand-authored Node gate script, not descriptor output — same pattern as `frontend/scripts/run-class-coverage-gate.mjs`. Scoped to any `*.scss` file under a path segment literally named `education`. Runs a self-test of its own detector before scanning the repo, then scans; currently scans zero files (no education screens exist), so it lands green — SP-10b/SP-10c's SCSS is scoped in automatically the moment it lands under that path. |
+
+## AD-14 targeting layer — stays out of the generated access-rule surface
+
+`StudioCommanderMediaFileMeta.Audience` (`adult`/`youth`/`both`) and `MemberIdsJson` are **not**
+an `AccessRuleSubject` (AD-14, RATIFIED). Any UI exposing them is a separate, explicitly hand-owned
+control next to (never merged into) the generated/registered access-rule authoring control. Folding
+them into the closed enum's UI is the same minor-safety mistake AD-14 forbids at the data layer —
+don't let generation convenience recreate it in the screen.
+
+## Colour discipline
+
+Every education SCSS file is subject to the colour gate above: no literal hex or `rgb()`/`rgba()`
+outside comments. Use the existing `--sc-*` tokens in `frontend/src/styles/_tokens.scss` — adding a
+new token requires a written justification in the owning subproject's completion report, same as
+any other descriptor/generator change under AD-09. Do not use `--sc-text-sm` / `--sc-text-base`
+(referenced app-wide, never defined) or `--sc-teal-bright` where the colour must render teal (it is
+aliased to `--sc-gold-bright` by `_studio-commander-theme.scss`).
+
+## Adding the first tab (do this once `education-v2.descriptor.json` exists)
+
+1. Add tab/route metadata to the descriptor (`detail.tabs` or the top-level route config, matching
+   whichever shape `education-v2.descriptor.json` adopts — check its own header comment).
+2. If the surface can't be expressed as generated CRUD (plain-language rule authoring, collection
+   drag-reorder, instructor-area layout), add a `codegen.registeredExtensions` entry —
+   `mode: "registered-extension"`, `preservePaths`, `features` — **before** writing the hand file.
+3. Run `npm run generate:screens` from `frontend/` and confirm a `[generator] Preserving` log line
+   for every new preserved path.
+4. Add the row to the table above in the **same commit**. When codegen gains the ability to emit a
+   surface natively, remove the extension entry, drop the preserve paths, and delete the row —
+   don't leave a stale registration pointing at a file the generator now owns.

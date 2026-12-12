@@ -1,0 +1,724 @@
+{
+    "$schema": "../_schema/frontend-design-guidelines.schema.json",
+  
+    "meta": {
+      "platform": "customer-portal",
+      "displayName": "Customer Portal",
+      "version": "1.0.0",
+      "owner": "8fa-senior-ux-designer",
+      "stack": "angular",
+      "lastReviewed": "2026-04-29",
+      "accessibilityFloor": {
+        "wcag": "AA",
+        "companionStandard": "NG-10"
+      },
+      "companionStandards": ["NG-01", "NG-03", "NG-07", "NG-10", "FE-03", "FE-20"],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-04-29",
+          "author": "ux-designer",
+          "summary": "Initial authoring.",
+          "breaking": false,
+          "migrationNotes": null
+        }
+      ]
+    },
+  
+    "breakpoints": {
+      "_intent": "Named viewport tiers used by every grid, panel, and template rule below. Numeric values are in px (min-width). Names are stable; values may evolve as devices change.",
+      "tiers": {
+        "xs": { "min": 0,    "max": 479,  "primaryUseCase": "small phones — portrait" },
+        "sm": { "min": 480,  "max": 767,  "primaryUseCase": "phones — landscape, small tablets" },
+        "md": { "min": 768,  "max": 1023, "primaryUseCase": "tablets, narrow laptops" },
+        "lg": { "min": 1024, "max": 1439, "primaryUseCase": "standard desktop" },
+        "xl": { "min": 1440, "max": null, "primaryUseCase": "wide desktop, ultrawide monitors" }
+      },
+      "designReferenceWidth": 1440,
+      "mobileFirst": true
+    },
+  
+    "spacing": {
+      "_intent": "Single source of truth for all whitespace. Components and layouts use these tokens, NEVER raw px. The 'use' field on each step describes the canonical intent — drift away from it requires a guideline amendment.",
+      "unit": "rem",
+      "base": 4,
+      "scale": {
+        "space.0":  { "value": 0,    "px": 0,   "use": "tight grouping; flush borders" },
+        "space.1":  { "value": 0.25, "px": 4,   "use": "between icon and adjacent text in a button or chip" },
+        "space.2":  { "value": 0.5,  "px": 8,   "use": "between label and input in a form field" },
+        "space.3":  { "value": 0.75, "px": 12,  "use": "between fields within a single form group; between rows of related list items" },
+        "space.4":  { "value": 1,    "px": 16,  "use": "default body padding inside a card; between unrelated form fields when no group context exists" },
+        "space.5":  { "value": 1.5,  "px": 24,  "use": "between form groups within a single form; default outer padding of a card" },
+        "space.6":  { "value": 2,    "px": 32,  "use": "between sections within a single page; left/right outer padding of page content on md+" },
+        "space.7":  { "value": 3,    "px": 48,  "use": "between major page regions (hero ↔ body, body ↔ footer)" },
+        "space.8":  { "value": 4,    "px": 64,  "use": "between page-level regions on lg+; vertical rhythm at the top of pages" },
+        "space.9":  { "value": 6,    "px": 96,  "use": "marketing / landing-page hero regions only — not used in app screens" },
+        "space.10": { "value": 8,    "px": 128, "use": "marketing only" }
+      },
+      "intentMap": {
+        "betweenLabelAndControl":  "space.2",
+        "betweenFieldsInGroup":    "space.3",
+        "betweenFormGroups":       "space.5",
+        "insideCardPadding":       "space.5",
+        "betweenCardsInGrid":      "space.4",
+        "betweenSectionsOnPage":   "space.6",
+        "pageOuterPaddingMobile":  "space.4",
+        "pageOuterPaddingTablet":  "space.5",
+        "pageOuterPaddingDesktop": "space.6",
+        "pageTopRhythm":           "space.6"
+      }
+    },
+  
+    "grid": {
+      "_intent": "Layout grid per breakpoint. Templates and content sections declare which column counts they may use; this block tells the engineer how those columns translate into actual widths. Mobile-first.",
+      "perBreakpoint": {
+        "xs": { "containerMaxWidth": "100%",   "columns": 4,  "gutter": "space.3", "outerMargin": "space.4" },
+        "sm": { "containerMaxWidth": "100%",   "columns": 6,  "gutter": "space.3", "outerMargin": "space.4" },
+        "md": { "containerMaxWidth": "768px",  "columns": 8,  "gutter": "space.4", "outerMargin": "space.5" },
+        "lg": { "containerMaxWidth": "1200px", "columns": 12, "gutter": "space.4", "outerMargin": "space.6" },
+        "xl": { "containerMaxWidth": "1400px", "columns": 12, "gutter": "space.4", "outerMargin": "space.6" }
+      },
+      "contentSectionPatterns": {
+        "_intent": "Standardized column-span patterns for sections inside a page body. Pages combine these — a list page might be 'wide-1' for the header + 'wide-1' for the table; a settings page might be 'narrow-2' (form on left, summary on right).",
+        "patterns": {
+          "wide-1":   { "description": "single full-bleed column",                    "spans": { "lg": [12], "md": [8], "sm": [6], "xs": [4] } },
+          "wide-2":   { "description": "two equal columns",                            "spans": { "lg": [6, 6], "md": [4, 4], "sm": [6], "xs": [4] }, "stackBelow": "md" },
+          "wide-3":   { "description": "three equal columns",                          "spans": { "lg": [4, 4, 4], "md": [4, 4], "sm": [6], "xs": [4] }, "stackBelow": "md", "wrapAt": "md" },
+          "wide-4":   { "description": "four equal columns (card grids)",              "spans": { "lg": [3, 3, 3, 3], "md": [4, 4], "sm": [6, 6], "xs": [4] }, "wrapAt": "md" },
+          "narrow-2": { "description": "primary content + secondary side panel (8/4)", "spans": { "lg": [8, 4], "md": [8], "sm": [6], "xs": [4] }, "stackBelow": "md" },
+          "form-2":   { "description": "form fields in two columns on lg, one on md-", "spans": { "lg": [6, 6], "md": [8], "sm": [6], "xs": [4] }, "stackBelow": "md" },
+          "split-7-5":{ "description": "asymmetric primary/secondary split",           "spans": { "lg": [7, 5], "md": [8], "sm": [6], "xs": [4] }, "stackBelow": "md" }
+        }
+      },
+      "rules": [
+        "Pages NEVER use raw column-span numbers; they cite a pattern from `contentSectionPatterns`.",
+        "When a section's content needs an unlisted span, the UX Designer adds a new pattern via `update-guidelines` rather than the page declaring an ad-hoc span.",
+        "Sections do not nest grids more than two levels deep. A grid inside a grid inside a grid is a refactor candidate."
+      ]
+    },
+  
+    "surfaces": {
+      "_intent": "Elevation and material tiers. Each surface gets a token for background, border, shadow, radius. Components reference these by name; raw shadows / colors are forbidden.",
+      "tiers": {
+        "page":       { "elevation": 0, "background": "color.bg.page",       "border": null,                       "shadow": null,           "radius": null,                  "use": "the page background; contains everything" },
+        "card":       { "elevation": 1, "background": "color.bg.card",       "border": "1px solid color.border.subtle", "shadow": "shadow.sm", "radius": "radius.md",            "use": "the default content container; lists, forms, panels live inside cards" },
+        "raised":     { "elevation": 2, "background": "color.bg.raised",     "border": "1px solid color.border.subtle", "shadow": "shadow.md", "radius": "radius.md",            "use": "popovers, dropdowns, hovering toolbars" },
+        "modal":      { "elevation": 3, "background": "color.bg.modal",      "border": null,                       "shadow": "shadow.lg",     "radius": "radius.lg",           "use": "modal dialogs, full-screen drawers" },
+        "tooltip":    { "elevation": 4, "background": "color.bg.tooltip",    "border": null,                       "shadow": "shadow.md",     "radius": "radius.sm",           "use": "tooltips only — small, transient, max ~ 200px wide" },
+        "interactive":{ "elevation": 1, "background": "color.bg.card",       "border": "1px solid color.border.interactive", "shadow": null, "radius": "radius.md",            "use": "interactive cards (clickable rows, list items) — gets a hover state" }
+      },
+      "elevationRules": [
+        "A surface NEVER appears inside another surface of the same or higher elevation. A 'card' inside a 'card' is forbidden — use grouping rules below to separate without re-elevating.",
+        "Modals MUST use `modal` surface; don't use `card` for a popup-like region.",
+        "Custom shadows are forbidden — only the named `shadow.*` tokens may be used."
+      ]
+    },
+  
+    "panels": {
+      "_intent": "Reusable panel patterns (left nav, right inspector, bottom drawer, top app bar). Each panel declares dock states, breakpoint behavior, expand/contract behavior, trigger mechanism, and accessibility expectations. Pages reference these by name.",
+  
+      "topAppBar": {
+        "presence": "always",
+        "height": { "xs": 56, "sm": 56, "md": 64, "lg": 64, "xl": 64 },
+        "fixed": true,
+        "elevation": "shadow.sm onScroll",
+        "regions": {
+          "left":   { "use": "logo + workspace switcher; collapsible nav trigger on md and below" },
+          "center": { "use": "page title (md+) OR search (lg+, optional)" },
+          "right":  { "use": "global actions: notifications bell, help, user avatar / menu" }
+        },
+        "rules": [
+          "The top app bar is the only horizontal full-width fixed surface allowed at the top of the viewport.",
+          "Page-level breadcrumbs render INSIDE the page body (just below the top bar), not inside the top bar itself."
+        ]
+      },
+  
+      "leftNav": {
+        "presence": "always",
+        "dockStates": ["expanded", "collapsed", "hidden"],
+        "expandedWidth": 256,
+        "collapsedWidth": 64,
+        "transitionDuration": "duration.medium",
+        "transitionEasing": "easing.standard",
+        "perBreakpoint": {
+          "xs": { "default": "hidden",   "userMayChange": true,  "trigger": "hamburger button in top app bar (left)" },
+          "sm": { "default": "hidden",   "userMayChange": true,  "trigger": "hamburger button in top app bar (left)" },
+          "md": { "default": "collapsed","userMayChange": true,  "trigger": "icon at top of nav, or hover-to-peek (configurable)" },
+          "lg": { "default": "expanded", "userMayChange": true,  "trigger": "icon at top of nav" },
+          "xl": { "default": "expanded", "userMayChange": true,  "trigger": "icon at top of nav" }
+        },
+        "behavior": {
+          "expanded":  { "showsLabels": true,  "showsIcons": true,  "interactionMode": "click-or-keyboard" },
+          "collapsed": { "showsLabels": false, "showsIcons": true,  "interactionMode": "click-or-keyboard; tooltip on hover for label" },
+          "hidden":    { "showsLabels": false, "showsIcons": false, "interactionMode": "n/a — drawer overlay used instead" }
+        },
+        "overlayBehavior": {
+          "_intent": "On xs and sm, the nav is a full-height overlay drawer that slides in over the page content. On md+, it pushes content (does NOT overlay).",
+          "below": "md",
+          "type":  "overlay-drawer",
+          "scrim": true
+        },
+        "userPreferencePersistence": {
+          "_intent": "Whether the user's choice (expanded/collapsed) persists across sessions.",
+          "scope": "per-user-per-platform",
+          "storage": "localStorage",
+          "key": "ux.leftNav.dockState"
+        },
+        "rules": [
+          "The left nav contains primary navigation only. Do not place actions, settings, or content here.",
+          "Section headers within the nav use uppercase tracking; max two levels of nesting (section → item → optional sub-item).",
+          "Active item is indicated via background fill + left edge accent — both, not either, for color-blind safety.",
+          "The collapsed state SHOULD show tooltips on icon hover (after 500ms delay) so users can navigate without expanding."
+        ]
+      },
+  
+      "rightInspector": {
+        "presence": "context-dependent",
+        "dockStates": ["expanded", "collapsed", "hidden"],
+        "expandedWidth": 360,
+        "collapsedWidth": 0,
+        "perBreakpoint": {
+          "xs": { "default": "hidden",   "userMayChange": false, "trigger": "n/a — full-screen modal used instead" },
+          "sm": { "default": "hidden",   "userMayChange": false, "trigger": "n/a — full-screen modal used instead" },
+          "md": { "default": "hidden",   "userMayChange": true,  "trigger": "button on the page header right" },
+          "lg": { "default": "hidden",   "userMayChange": true,  "trigger": "button on the page header right" },
+          "xl": { "default": "expanded", "userMayChange": true,  "trigger": "button on the page header right" }
+        },
+        "use": "Secondary content related to the primary content of the page — details panel, comments, history, properties.",
+        "rules": [
+          "The right inspector is OPTIONAL — pages don't require one.",
+          "When present, the inspector pushes content (does NOT overlay) on md+ and becomes a full-screen modal on sm-.",
+          "Closing the inspector returns focus to the trigger button (a11y).",
+          "The inspector NEVER contains primary actions — primary actions live in the page header per `screenFlow.primaryAction`."
+        ]
+      },
+  
+      "bottomDrawer": {
+        "presence": "context-dependent",
+        "use": "Mobile-only or temporary surface for actions like share-sheets, quick-edit, filter pickers. NOT used as a navigation surface.",
+        "dockStates": ["full", "half", "hidden"],
+        "perBreakpoint": {
+          "xs": { "default": "hidden", "userMayChange": true, "trigger": "context-dependent action in page" },
+          "sm": { "default": "hidden", "userMayChange": true, "trigger": "context-dependent action in page" },
+          "md": { "default": "n/a — use right inspector or modal instead" },
+          "lg": { "default": "n/a" },
+          "xl": { "default": "n/a" }
+        },
+        "rules": [
+          "Drawer is dismissible by: backdrop tap, swipe-down gesture, close button, escape key.",
+          "Drawer NEVER stacks (no drawer-on-drawer)."
+        ]
+      },
+  
+      "commandPalette": {
+        "presence": "optional",
+        "use": "Keyboard-driven action / navigation overlay (Cmd/Ctrl+K). Not a panel in the dock sense, but listed here for completeness.",
+        "trigger": ["keyboard:Cmd+K", "keyboard:Ctrl+K", "button:topAppBar.right.search"],
+        "rules": [
+          "If the platform has a command palette, every page's primary actions MUST be discoverable through it.",
+          "Command palette entries are categorized: Navigate / Actions / Recent / Help."
+        ]
+      }
+    },
+  
+    "pageTemplates": {
+      "_intent": "The sanctioned set of page templates for this platform. Every page-level component declares which template it uses. New templates require `page-template-review` before being added here.",
+  
+      "list-page": {
+        "description": "A page whose primary content is a tabular or card list of items, often filterable.",
+        "regions": {
+          "header":      { "required": true,  "contains": ["page-title", "primary-action", "filter-toggle"], "primaryActionPosition": "right" },
+          "filters":     { "required": false, "contains": ["filter-chips", "search", "sort-dropdown"], "placement": "below-header" },
+          "body":        { "required": true,  "contains": ["table OR card-grid"] },
+          "footer":      { "required": false, "contains": ["pagination", "bulk-action-bar (when items selected)"] }
+        },
+        "gridPattern": "wide-1",
+        "primaryAction": { "kind": "button.primary", "position": "header.right", "label": "{{Verb}} {{Noun}}" },
+        "loadingPattern": "skeleton-rows",
+        "emptyStatePattern": "empty-state.large",
+        "examples": [
+          { "route": "/customers", "componentPath": "features/customers/pages/customers-list.page.ts" },
+          { "route": "/orders",    "componentPath": "features/orders/pages/orders-list.page.ts" }
+        ],
+        "doNotUseFor": [
+          "wizards or multi-step flows",
+          "pages with mixed content types (use 'dashboard' instead)"
+        ]
+      },
+  
+      "detail-page": {
+        "description": "A page focused on a single item, with optional related-content tabs and a right-side inspector.",
+        "regions": {
+          "header":     { "required": true,  "contains": ["breadcrumb", "page-title", "status-pill", "primary-action", "secondary-actions-menu"], "primaryActionPosition": "right" },
+          "summary":    { "required": false, "contains": ["key-value-pairs OR stat-tiles"], "placement": "below-header" },
+          "tabs":       { "required": false, "contains": ["tab-strip"], "placement": "below-summary" },
+          "body":       { "required": true,  "contains": ["primary-content (tab-bound if tabs present)"] },
+          "inspector":  { "required": false, "contains": ["history OR comments OR metadata"], "panelRef": "rightInspector" }
+        },
+        "gridPattern": "narrow-2",
+        "primaryAction": { "kind": "button.primary", "position": "header.right", "label": "Edit OR Save OR custom verb" },
+        "loadingPattern": "skeleton-summary-and-body",
+        "examples": [
+          { "route": "/customers/:id", "componentPath": "features/customers/pages/customer-detail.page.ts" }
+        ],
+        "doNotUseFor": [
+          "lists (use 'list-page')",
+          "creation flows (use 'form-page')"
+        ]
+      },
+  
+      "form-page": {
+        "description": "A page focused on creating or editing one entity through a structured form. Submission is the primary action.",
+        "regions": {
+          "header":   { "required": true,  "contains": ["breadcrumb", "page-title"], "primaryActionPosition": "footer.sticky" },
+          "body":     { "required": true,  "contains": ["form-groups (each group is a card)"] },
+          "summary":  { "required": false, "contains": ["preview OR validation-summary"], "placement": "right-column on lg+" },
+          "footer":   { "required": true,  "contains": ["cancel button", "primary-action button"], "sticky": true }
+        },
+        "gridPattern": "narrow-2",
+        "primaryAction": { "kind": "button.primary", "position": "footer.sticky", "label": "Save OR Create OR Submit" },
+        "loadingPattern": "spinner-overlay-on-submit",
+        "rules": [
+          "Forms with > 8 fields MUST be split into form groups (each group is a card).",
+          "Forms with > 3 form groups MUST consider splitting into a multi-step wizard ('wizard-page' template).",
+          "Validation errors appear inline AND in a summary at the top of the form on submit.",
+          "Cancel button is always present and always returns to the previous page."
+        ],
+        "examples": [
+          { "route": "/customers/new",      "componentPath": "features/customers/pages/customer-create.page.ts" },
+          { "route": "/customers/:id/edit", "componentPath": "features/customers/pages/customer-edit.page.ts" }
+        ]
+      },
+  
+      "wizard-page": {
+        "description": "A multi-step flow with progress indicator, where each step is a discrete sub-form.",
+        "regions": {
+          "header":   { "required": true,  "contains": ["breadcrumb", "wizard-title", "progress-stepper"] },
+          "body":     { "required": true,  "contains": ["current-step (one of N)"] },
+          "footer":   { "required": true,  "contains": ["back button", "next button OR submit button"], "sticky": true }
+        },
+        "gridPattern": "wide-1",
+        "primaryAction": { "kind": "button.primary", "position": "footer.sticky", "label": "Next OR Submit (last step)" },
+        "rules": [
+          "Wizards have ≤ 6 steps. Above that, reconsider as a form-page or split into multiple flows.",
+          "Each step is independently validatable; the user cannot proceed with invalid data.",
+          "Back navigation preserves user input.",
+          "On window-close mid-wizard, the platform asks for confirmation if data has been entered."
+        ]
+      },
+  
+      "dashboard-page": {
+        "description": "A page that aggregates multiple kinds of content into stat tiles, charts, and short lists. The home page of a feature area.",
+        "regions": {
+          "header":  { "required": true,  "contains": ["page-title", "date-range-filter (optional)", "primary-action (optional)"] },
+          "tiles":   { "required": false, "contains": ["stat-tile-grid"], "gridPattern": "wide-4" },
+          "panels":  { "required": false, "contains": ["chart-cards OR list-cards"], "gridPattern": "wide-2 OR wide-3" },
+          "tail":    { "required": false, "contains": ["recent-activity OR announcements"], "gridPattern": "wide-1" }
+        },
+        "gridPattern": "wide-1 (composed of nested content sections)",
+        "primaryAction": { "kind": "optional", "position": "header.right" },
+        "rules": [
+          "Dashboards have ≤ 8 distinct cards on first paint. More than that and the user cannot orient.",
+          "Each card is independently loadable — one slow card does not block the others.",
+          "Cards are reorderable via drag-and-drop ONLY if the platform has explicit per-user dashboard customization; otherwise order is fixed by the team."
+        ]
+      },
+  
+      "split-view-page": {
+        "description": "Master-detail layout: a list on one side, a detail panel on the other. Common for messaging, file browsers, settings.",
+        "regions": {
+          "master": { "required": true,  "contains": ["list OR tree"] },
+          "detail": { "required": true,  "contains": ["selected-item-content"] }
+        },
+        "gridPattern": "split-7-5",
+        "rules": [
+          "On md and below, only one side is visible at a time; navigation between master and detail uses the browser back gesture or an explicit back button in the detail header.",
+          "Empty detail (no selection) shows a dedicated empty state — never a blank panel."
+        ]
+      },
+  
+      "settings-page": {
+        "description": "A page for user / workspace / system settings, organized into sections.",
+        "regions": {
+          "header":      { "required": true,  "contains": ["page-title"] },
+          "sectionsNav": { "required": false, "contains": ["section-nav (optional, on lg+)"], "placement": "left-column" },
+          "body":        { "required": true,  "contains": ["section-cards (each section is a card with its own save / change-tracking)"] }
+        },
+        "gridPattern": "narrow-2 (when sectionsNav present); wide-1 (otherwise)",
+        "primaryAction": { "kind": "per-section save buttons", "position": "inside-each-section-card" },
+        "rules": [
+          "Settings pages NEVER have a global save button — each section saves independently. This prevents 'I changed one thing and lost everything else' bugs.",
+          "Sections that affect billing or destructive operations are visually separated (different surface or extra spacing) and live at the bottom of the page."
+        ]
+      },
+  
+      "auth-page": {
+        "description": "Login, signup, password reset, MFA challenge, and similar pre-auth surfaces.",
+        "regions": {
+          "shell":   { "required": true,  "contains": ["centered-narrow-card on a plain background"] },
+          "card":    { "required": true,  "contains": ["logo", "title", "form", "secondary-link"] }
+        },
+        "gridPattern": "n/a — centered narrow card, max-width 400px",
+        "rules": [
+          "Auth pages do NOT show the top app bar or the left nav.",
+          "Auth pages NEVER include marketing copy beyond the product name + a one-line tagline.",
+          "Forms have ≤ 4 fields per step (split into multiple steps if more)."
+        ]
+      },
+  
+      "error-page": {
+        "description": "404, 500, 403, offline, and similar full-page error surfaces.",
+        "regions": {
+          "shell":  { "required": true, "contains": ["centered-narrow-region"] },
+          "icon":   { "required": true, "contains": ["error-illustration OR icon"] },
+          "title":  { "required": true, "contains": ["short-message"] },
+          "body":   { "required": true, "contains": ["explanation + recovery-action"] }
+        },
+        "gridPattern": "n/a — centered, max-width 480px",
+        "primaryAction": { "kind": "button.primary", "position": "below-body", "label": "Go home OR Try again OR Sign in" }
+      }
+    },
+  
+    "screenFlow": {
+      "_intent": "Application-level rules about where actions live, where navigation lives, where notifications appear. Templates above declare per-template positions; this block declares the global rules.",
+  
+      "primaryAction": {
+        "rule": "A page has AT MOST ONE primary action visible at any time.",
+        "positions": {
+          "header.right":    "default for list-page, detail-page, dashboard-page",
+          "footer.sticky":   "default for form-page, wizard-page",
+          "inline":          "for empty states; for narrow auth/error pages"
+        },
+        "secondaryActions": {
+          "_intent": "Actions that are not the primary action.",
+          "max": 3,
+          "position": "next to the primary action, OR inside an overflow menu (kebab) when > 3"
+        }
+      },
+  
+      "navigation": {
+        "primary":   { "panelRef": "leftNav",   "rule": "Always-visible (or always-toggleable) primary navigation. Top-level destinations only — at most ~ 8 items." },
+        "secondary": { "kind": "in-page-tabs", "rule": "Used inside detail pages for related content; never used as primary navigation." },
+        "tertiary":  { "kind": "breadcrumbs OR side-nav-within-section", "rule": "Used for deep navigation within a feature area." }
+      },
+  
+      "notifications": {
+        "toast": {
+          "position": "top-right (lg+) | top full-width (sm-)",
+          "stackBehavior": "max 3 visible; older ones fade",
+          "duration":      { "info": 4000, "success": 4000, "warning": 6000, "error": 8000 },
+          "use":           "transient feedback for completed user actions",
+          "doNotUseFor":   "persistent state (use banner) | critical confirmation (use modal)"
+        },
+        "banner": {
+          "position": "below top app bar, above page content",
+          "use":      "persistent state — system-wide announcements, plan-status alerts, downtime notices, unsaved-changes prompts",
+          "dismissible": "user-dismissible OR persistent depending on severity"
+        },
+        "dialog": {
+          "position": "centered overlay",
+          "use":      "confirmation, destructive-action verification, or any flow that must block the page until resolved",
+          "rule":     "NEVER stack dialogs (no dialog-on-dialog). One at a time."
+        },
+        "inline": {
+          "use": "feedback specific to a single field or section (validation errors, helper text, contextual warnings)"
+        }
+      },
+  
+      "modal": {
+        "rule": "Modals are reserved for genuinely-blocking interactions. Examples: confirm-delete, MFA challenge, switch-tenant. Anything that can be done inline SHOULD be done inline.",
+        "maxWidth": { "sm": "100%", "md": 560, "lg": 640 },
+        "behavior": {
+          "scrim":        true,
+          "focusTrap":    true,
+          "escapeCloses": true,
+          "scrollLocked": true
+        },
+        "doNotUseFor": [
+          "showing additional content (use a side drawer or expand-in-place)",
+          "user input that exceeds 5 fields (use a form-page route instead)",
+          "navigation (modals do not host nav)"
+        ]
+      }
+    },
+  
+    "grouping": {
+      "_intent": "Rules for how related elements are visually grouped on a screen. Strongest visual signal first; reach for the next-strongest only when the first is insufficient.",
+  
+      "hierarchyOfSeparation": [
+        { "level": 1, "mechanism": "shared-surface",       "use": "items belong to the same conceptual unit (a list of related fields, a stat-tile cluster). They share a card." },
+        { "level": 2, "mechanism": "whitespace-space.3",   "use": "subtle separation within a shared surface — between rows of related fields." },
+        { "level": 3, "mechanism": "whitespace-space.5",   "use": "moderate separation within a shared surface — between named form groups inside one card." },
+        { "level": 4, "mechanism": "divider",              "use": "ONLY when whitespace alone is ambiguous AND the items genuinely belong to the same surface. Dividers are the weakest grouping tool — most uses are wrong." },
+        { "level": 5, "mechanism": "separate-surfaces",    "use": "items belong to distinct concerns. Use separate cards (level 1 surface) with `space.4` between them." },
+        { "level": 6, "mechanism": "section-with-heading", "use": "items are part of a named section of a page. Heading + space.6 between sections." }
+      ],
+  
+      "rules": [
+        "Default to whitespace; reach for dividers only when whitespace is genuinely insufficient.",
+        "A divider INSIDE a card is acceptable; a divider BETWEEN cards is forbidden — use whitespace.",
+        "Section headings (level 6) follow a consistent typography ramp (`typography.heading.section`).",
+        "When in doubt: more whitespace, fewer dividers, fewer borders.",
+        "Color is NEVER the sole grouping signal (color-blind accessibility) — always pair with whitespace, position, or text label.",
+        "Cards do NOT nest. A card-in-a-card is ALWAYS a refactoring opportunity."
+      ],
+  
+      "antiPatterns": [
+        "Heavy borders on every card AND a divider between every row AND background tints — visual clutter that obscures hierarchy",
+        "Tabs inside accordions inside cards — too many disclosure layers; user gets lost",
+        "Three or more visible dividers within a single card — the card is doing too much; split it"
+      ]
+    },
+  
+    "interactionPatterns": {
+      "_intent": "Standardized treatments for the recurring async / state interactions across the platform.",
+  
+      "loading": {
+        "patterns": {
+          "skeleton-rows":           { "use": "list page initial load — replicate the row shape so the user can anticipate layout" },
+          "skeleton-summary-and-body":{ "use": "detail page initial load" },
+          "spinner-overlay-on-submit":{ "use": "form submission — disable form, show spinner over the body region" },
+          "inline-spinner":          { "use": "inside a button on submit, OR inside a small region that's loading independently" },
+          "progress-bar":            { "use": "operations with measurable progress (file upload, multi-step jobs)" },
+          "shimmer":                 { "use": "synonymous with skeleton; pick one term project-wide and stick" }
+        },
+        "rules": [
+          "Every async operation MUST show one of the above within 200ms of the trigger. A 'frozen UI' window > 200ms is unacceptable.",
+          "Slow-operation feedback: if the operation has not completed within 5 seconds, show a secondary 'This is taking longer than usual…' message (companion: NG-08 R7).",
+          "Skeleton placeholders match the eventual content shape — same number of rows, same column widths."
+        ]
+      },
+  
+      "empty": {
+        "patterns": {
+          "empty-state.large":  { "use": "first-run / no items ever — illustration + headline + body + primary CTA" },
+          "empty-state.medium": { "use": "filtered-no-results — icon + headline + 'clear filters' action" },
+          "empty-state.inline": { "use": "small empty regions inside a card (e.g. 'No comments yet')" }
+        },
+        "rules": [
+          "Empty states MUST be a named component, not inline text. Companion: NG-08 R10.",
+          "Empty states with role='status' announce themselves to screen readers."
+        ]
+      },
+  
+      "error": {
+        "patterns": {
+          "page-error":    { "use": "the page failed to load — full error-page template" },
+          "section-error": { "use": "one card / section in a page failed; other sections still work — error state INSIDE the card with retry" },
+          "field-error":   { "use": "form field validation — inline message below the field" },
+          "submit-error":  { "use": "form submission failure — banner at the top of the form summarizing the issue + per-field markers" }
+        },
+        "rules": [
+          "Errors NEVER show stack traces or raw error objects to the user (companion: NG-08 R3, R13).",
+          "Errors carry a recovery action whenever one exists ('Try again', 'Reload', 'Go home').",
+          "Errors carry a support reference ID (correlation ID) for the user to share with support."
+        ]
+      },
+  
+      "confirmation": {
+        "patterns": {
+          "non-destructive": { "use": "low-risk actions (publish, archive) — toast on success; no pre-confirmation" },
+          "destructive":     { "use": "high-risk actions (delete, cancel subscription) — modal with 'type the name to confirm' for highest-stakes" },
+          "undo":            { "use": "preferred over confirmation for many actions — perform the action, show a toast with 'Undo' for 5–10s" }
+        },
+        "rules": [
+          "Prefer Undo over Confirm whenever the action is reversible within a reasonable window.",
+          "Destructive-confirmation modals NEVER use 'OK' / 'Cancel' as button labels — use the verb ('Delete' / 'Keep')."
+        ]
+      },
+  
+      "selection": {
+        "patterns": {
+          "single-select": { "use": "list pages where one item can be inspected — left-click selects + opens detail or inspector" },
+          "multi-select":  { "use": "list pages where bulk actions are common — checkbox column + persistent count + bulk-action-bar at footer" }
+        },
+        "rules": [
+          "Multi-select is OPT-IN per list — don't enable it on every list by default; many lists don't need it.",
+          "When > 0 items are selected, the bulk-action-bar appears at the page footer with selection count + action buttons."
+        ]
+      }
+    },
+  
+    "typography": {
+      "_intent": "Type ramp. Components reference these named tokens, NOT raw font-size / line-height.",
+      "fontFamily": {
+        "sans": "'Inter', system-ui, -apple-system, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      },
+      "ramp": {
+        "display":         { "fontSize": 48, "lineHeight": 56, "weight": 700, "use": "marketing only" },
+        "heading.page":    { "fontSize": 32, "lineHeight": 40, "weight": 600, "use": "page title in template header" },
+        "heading.section": { "fontSize": 24, "lineHeight": 32, "weight": 600, "use": "named section within a page" },
+        "heading.card":    { "fontSize": 18, "lineHeight": 26, "weight": 600, "use": "card title" },
+        "heading.group":   { "fontSize": 16, "lineHeight": 24, "weight": 600, "use": "form-group title" },
+        "body.lg":         { "fontSize": 16, "lineHeight": 24, "weight": 400, "use": "primary body text" },
+        "body.md":         { "fontSize": 14, "lineHeight": 20, "weight": 400, "use": "default UI text" },
+        "body.sm":         { "fontSize": 12, "lineHeight": 16, "weight": 400, "use": "secondary text — captions, helpers" },
+        "label":           { "fontSize": 14, "lineHeight": 20, "weight": 500, "use": "form labels" },
+        "code":            { "fontSize": 13, "lineHeight": 20, "weight": 400, "use": "code blocks, inline code" }
+      }
+    },
+  
+    "color": {
+      "_intent": "Semantic color tokens. NEVER reference raw hex codes in component code — always use these tokens.",
+      "tokens": {
+        "color.bg.page":           { "light": "#F9FAFB", "dark": "#0B0E14" },
+        "color.bg.card":           { "light": "#FFFFFF", "dark": "#11151D" },
+        "color.bg.raised":         { "light": "#FFFFFF", "dark": "#161C26" },
+        "color.bg.modal":          { "light": "#FFFFFF", "dark": "#11151D" },
+        "color.bg.tooltip":        { "light": "#1F2937", "dark": "#F9FAFB" },
+        "color.fg.primary":        { "light": "#111827", "dark": "#F3F4F6" },
+        "color.fg.secondary":      { "light": "#4B5563", "dark": "#9CA3AF" },
+        "color.fg.tertiary":       { "light": "#9CA3AF", "dark": "#6B7280" },
+        "color.fg.onAccent":       { "light": "#FFFFFF", "dark": "#FFFFFF" },
+        "color.border.subtle":     { "light": "#E5E7EB", "dark": "#1F2937" },
+        "color.border.default":    { "light": "#D1D5DB", "dark": "#374151" },
+        "color.border.interactive":{ "light": "#9CA3AF", "dark": "#4B5563" },
+        "color.accent.primary":    { "light": "#2563EB", "dark": "#3B82F6" },
+        "color.accent.success":    { "light": "#16A34A", "dark": "#22C55E" },
+        "color.accent.warning":    { "light": "#D97706", "dark": "#F59E0B" },
+        "color.accent.danger":     { "light": "#DC2626", "dark": "#EF4444" }
+      },
+      "rules": [
+        "Color tokens MUST have both `light` and `dark` values.",
+        "Components consume tokens via CSS variables; the theme switcher swaps the variable values.",
+        "Contrast checking: every fg + bg pair listed in the components must meet WCAG AA (NG-10 R5)."
+      ]
+    },
+  
+    "shape": {
+      "radius": {
+        "radius.sm": 4,
+        "radius.md": 8,
+        "radius.lg": 12,
+        "radius.full": 9999
+      },
+      "shadow": {
+        "shadow.sm": "0 1px 2px rgba(0,0,0,0.05)",
+        "shadow.md": "0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.05)",
+        "shadow.lg": "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.05)"
+      }
+    },
+  
+    "motion": {
+      "_intent": "Standard durations and easings. Components reference these tokens, not raw ms.",
+      "duration": {
+        "instant":  0,
+        "fast":     120,
+        "medium":   240,
+        "slow":     400,
+        "deliberate": 600
+      },
+      "easing": {
+        "easing.standard":  "cubic-bezier(0.4, 0, 0.2, 1)",
+        "easing.entrance":  "cubic-bezier(0, 0, 0.2, 1)",
+        "easing.exit":      "cubic-bezier(0.4, 0, 1, 1)"
+      },
+      "rules": [
+        "Respect `prefers-reduced-motion: reduce` — animations are disabled (or replaced with cross-fade) when the user prefers reduced motion (NG-10 R7).",
+        "Layout-affecting animations (panel expand/contract) use `medium` duration with `easing.standard`.",
+        "Decorative animations (fade-in, hover scale) use `fast` duration."
+      ]
+    },
+  
+    "accessibility": {
+      "_intent": "Floor accessibility expectations. The detailed engineering rules live in NG-10 / FE-06; this block declares the screen-level a11y guarantees.",
+      "wcagLevel": "AA",
+      "rules": [
+        "Every interactive element has an accessible name (visible text or aria-label).",
+        "Focus order matches visual order; focus is visible at all times via a 2px outline using `color.accent.primary`.",
+        "Modals trap focus and restore on close.",
+        "Forms have label-input pairs; errors are announced via aria-live='polite' at minimum.",
+        "Touch targets are ≥ 44×44 px on touch devices.",
+        "Color contrast meets WCAG AA on every fg/bg pairing.",
+        "Keyboard-only navigation works end-to-end across every page template.",
+        "Animation respects prefers-reduced-motion."
+      ],
+      "companions": ["NG-10", "FE-06"]
+    },
+  
+    "forbiddenPatterns": {
+      "_intent": "Explicitly banned patterns. New screens that include any of these get FAIL verdicts in audits and PR reviews.",
+      "list": [
+        { "id": "FP-01", "pattern": "Nested modals (a modal opening another modal).",                                 "rationale": "User loses orientation; backdrop stacks become opaque.", "fixWith": "Replace with multi-step modal OR navigate to a dedicated route." },
+        { "id": "FP-02", "pattern": "Sticky header AND sticky footer in the same scrolling region.",                  "rationale": "On small viewports the body becomes too cramped to read.", "fixWith": "Pick one. Forms may have sticky footers; pages with sticky headers do not also have sticky footers." },
+        { "id": "FP-03", "pattern": "Tabs inside accordions, OR accordions inside tabs.",                             "rationale": "Disclosure-on-disclosure — users get lost.",        "fixWith": "Restructure as a split-view or as separate pages." },
+        { "id": "FP-04", "pattern": "Card inside a card.",                                                            "rationale": "Surfaces lose meaning when nested.",                "fixWith": "Use grouping rules (whitespace, dividers within one surface)." },
+        { "id": "FP-05", "pattern": "More than one primary action visible at the same time on the same screen.",      "rationale": "Defeats the purpose of 'primary'.",                  "fixWith": "Demote one to secondary. If both genuinely primary, you have two pages." },
+        { "id": "FP-06", "pattern": "Toasts used to communicate persistent state (e.g. 'You are offline').",         "rationale": "Users miss them; state needs to remain visible.",   "fixWith": "Use a banner." },
+        { "id": "FP-07", "pattern": "Color as the sole signal of meaning (e.g. 'red rows are urgent').",             "rationale": "Color-blind users miss the signal.",                 "fixWith": "Pair with icon, label, or position." },
+        { "id": "FP-08", "pattern": "Custom shadows / border-radii / colors in component code.",                      "rationale": "Drift from the design system.",                      "fixWith": "Use tokens from `surfaces`, `shape`, `color`. If the token doesn't exist, propose one via `update-guidelines`." },
+        { "id": "FP-09", "pattern": "Methods called from templates for derivations (Angular).",                       "rationale": "Re-runs on every change detection — performance.",   "fixWith": "Convert to `computed()` or pure pipe (NG-03 R9)." },
+        { "id": "FP-10", "pattern": "Drag-and-drop without a keyboard alternative.",                                  "rationale": "Keyboard-only users cannot reorder.",                "fixWith": "Provide explicit move-up / move-down buttons OR a 'reorder' dialog." },
+        { "id": "FP-11", "pattern": "Tooltips that contain critical information not available elsewhere.",            "rationale": "Tooltips are inaccessible to touch users; mobile shows them inconsistently.", "fixWith": "Move critical info into the visible UI; tooltips supplement only." },
+        { "id": "FP-12", "pattern": "Pages with > 8 stat tiles or > 8 cards on first paint.",                         "rationale": "User cannot orient; cognitive overload.",            "fixWith": "Group into subsections, paginate, or split into multiple pages." },
+        { "id": "FP-13", "pattern": "Settings pages with one global save button.",                                    "rationale": "User changes one thing, accidentally reverts others.","fixWith": "Per-section save buttons (settings-page template R1)." },
+        { "id": "FP-14", "pattern": "Wizards with > 6 steps.",                                                        "rationale": "User abandonment increases sharply past 6 steps.",   "fixWith": "Split into multiple flows OR consolidate steps." },
+        { "id": "FP-15", "pattern": "Distinct surfaces using identical elevation tokens (e.g. two card-level surfaces touching).", "rationale": "Eyes can't tell where one ends and the next begins.", "fixWith": "Add `space.4`+ whitespace OR change one surface tier." }
+      ]
+    },
+  
+    "governance": {
+      "_intent": "Who can change this document, how changes are reviewed, and what triggers a major version bump.",
+      "amendmentPolicy": {
+        "patchOrMinor": {
+          "approver": "ux-designer",
+          "reviewers": [],
+          "process": "Direct edit via `update-guidelines` skill; commit + bump version + changelog row."
+        },
+        "major": {
+          "approver": "ux-designer",
+          "reviewers": ["architect", "engineer-lead"],
+          "process": "RFC posted to the team for ≥ 3 business days; addresses all comments; merge after concurrence; emit migration notes for any in-flight WUs.",
+          "triggers": [
+            "A token is removed (vs deprecated)",
+            "A pageTemplate is removed",
+            "A schema-required field changes meaning",
+            "An accessibility rule is loosened (these should be vanishingly rare)"
+          ]
+        }
+      },
+      "reviewCadence": {
+        "minimum": "quarterly",
+        "trigger": [
+          "Every quarter the UX Designer audits 5 random screens and produces a drift report.",
+          "Every new platform onboarding triggers a guidelines diff against the closest sibling platform."
+        ]
+      },
+      "deprecation": {
+        "process": "Tokens / patterns / templates that are being phased out get `deprecated: true` + `deprecatedSince: <version>` + `replacedBy: <token>`. They remain in the document for two minor versions before removal in a major.",
+        "communication": "Deprecations are announced in the changelog AND surface as warnings in the codegen output (TypeScript tokens emit `@deprecated` JSDoc)."
+      }
+    },
+  
+    "codegen": {
+      "_intent": "How this JSON is converted into engineer-consumable artifacts. Generated outputs are NEVER hand-edited.",
+      "outputs": [
+        {
+          "kind": "typescript-tokens",
+          "path": "src/app/design/tokens.ts",
+          "platforms": ["angular", "react", "svelte", "vue"],
+          "exports": ["spacing", "color", "typography", "shape", "motion", "breakpoints"]
+        },
+        {
+          "kind": "css-variables",
+          "path": "src/app/styles/design-tokens.css",
+          "platforms": "all",
+          "scope": ":root + [data-theme='dark']"
+        },
+        {
+          "kind": "tailwind-config",
+          "path": "tailwind.config.ts",
+          "platforms": ["react", "vue"],
+          "regenerationStrategy": "merge into theme.extend"
+        },
+        {
+          "kind": "page-template-stubs",
+          "path": "guidelines/{platform-slug}/page-templates/{template-name}.md",
+          "platforms": "all"
+        }
+      ],
+      "regenerationCommand": "npm run design:generate",
+      "ciCheck": "npm run design:verify  — fails if generated artifacts differ from JSON source"
+    }
+  }

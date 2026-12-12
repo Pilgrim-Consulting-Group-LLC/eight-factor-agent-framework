@@ -1,0 +1,66 @@
+# Sprint lifecycle state machine
+# ------------------------------
+# Allowed `from -> to` moves for sprints[].status. Mirrors the WU machine but
+# operates one level up. Mechanical-enforcement (deep-research-2, M2): consumed
+# by .cursor/scripts/validate-state-transitions.sh.
+#
+# Layer: Agnostic.
+
+scope: sprint
+schema_version: 1
+
+states:
+  - planning
+  - active
+  - reflection
+  - closed
+  - cancelled
+
+terminal_states:
+  - closed
+  - cancelled
+
+transitions:
+  - from: planning
+    to: active
+    required_owner: PM
+    required_fields: [start_date]
+    notes: "PM opens the sprint; cross-cutting preflight must already be complete."
+
+  - from: active
+    to: reflection
+    required_owner: PM
+    notes: "All in-flight WUs are complete or explicitly carried; PM enters reflection."
+
+  - from: reflection
+    to: closed
+    required_owner: PM
+    required_evidence: true
+    notes: "PM closes the sprint after producing the reflection note (linked via evidence_id)."
+
+  - from: planning
+    to: cancelled
+    required_owner: PM
+    notes: "PM cancels a sprint that never opened."
+
+  - from: active
+    to: cancelled
+    required_owner: PM
+    notes: "Rare: PM aborts mid-sprint; requires DEC-NNN reference."
+
+forbidden_transitions:
+  - from: planning
+    to: reflection
+    reason: "Cannot reflect on a sprint that never started."
+  - from: planning
+    to: closed
+    reason: "Skips reflection."
+  - from: active
+    to: closed
+    reason: "Skips reflection."
+  - from: closed
+    to: active
+    reason: "Sprints are immutable once closed; open a new sprint."
+  - from: reflection
+    to: active
+    reason: "Reflection is one-way; if more work is needed, open a new sprint."
